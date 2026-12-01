@@ -1,0 +1,69 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2107 >>
+stream
+BT /F1 10 Tf 50 790 Td 14 TL
+(# Manual acadmico de demostracin: polticas ilustrativas de inventario) Tj T*
+() Tj T*
+(Este documento es un ejemplo acadmico sinttico. No representa una norma legal ni una) Tj T*
+(poltica de un proveedor.) Tj T*
+() Tj T*
+(## Stock de seguridad) Tj T*
+(Para artculos estables, revisar semanalmente el consumo durante el tiempo de entrega y) Tj T*
+(mantener como referencia inicial entre 3 y 7 das de demanda promedio. Para perecederos,) Tj T*
+(iniciar con 1 a 2 das de demanda promedio y revisar caducidades antes de comprar.) Tj T*
+(Ajustar los valores con datos reales del negocio.) Tj T*
+() Tj T*
+(## Tiempos de entrega y reabastecimiento) Tj T*
+(Registrar el tiempo de entrega informado por cada proveedor y verificarlo con entregas) Tj T*
+(reales. Emitir la compra cuando la posicin de inventario \(existencias ms pedidos) Tj T*
+(pendientes menos demanda comprometida\) sea menor o igual a la demanda esperada durante) Tj T*
+(el plazo de entrega ms el stock de seguridad.) Tj T*
+() Tj T*
+(## Manejo de perecederos) Tj T*
+(Aplicar FEFO \(primero en caducar, primero en salir\), identificar fechas de caducidad y) Tj T*
+(revisar los productos perecederos diariamente. No pedir ms unidades de las que) Tj T*
+(razonablemente puedan venderse antes de su fecha lmite. Separar productos daados o) Tj T*
+(vencidos.) Tj T*
+() Tj T*
+(## Mermas) Tj T*
+(Registrar fecha, producto, cantidad y causa de cada merma. Comparar la merma semanal con) Tj T*
+(las unidades recibidas y vendidas. Investigar aumentos antes de ajustar los niveles de) Tj T*
+(compra.) Tj T*
+() Tj T*
+(## Devoluciones y garantas) Tj T*
+(Conservar comprobantes, registrar producto, cantidad, motivo y fecha de devolucin, y) Tj T*
+(consultar las condiciones vigentes de cada proveedor. No reincorporar al inventario) Tj T*
+(artculos abiertos, daados o cuya inocuidad no pueda verificarse.) Tj T*
+() Tj T*
+(## Seguimiento) Tj T*
+(Las cantidades anteriores son pautas ilustrativas. Revisar semanalmente niveles mnimos,) Tj T*
+(ventas, errores de pronstico y cambios de temporada; documentar cualquier excepcin.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2476
+%%EOF

@@ -1,0 +1,7 @@
+id,name,category,purchase_price,sale_price,stock,min_stock,safety_stock,lead_time_days,supplier,perishable
+P001,Arroz 1 kg,Abarrotes,24,34,45,12,8,7,Distribuidora Norte,False
+P002,Leche 1 L,Lácteos,20,29,30,10,5,3,Lácteos del Valle,True
+P003,Café 250 g,Bebidas,65,89,20,6,7,7,Tostadores Centro,False
+P004,Cuaderno profesional,Papelería,32,49,18,5,10,10,Papeles MX,False
+P005,Refresco 600 ml,Bebidas,12,20,36,10,4,2,Bebidas Rápidas,True
+P006,Frijol 1 kg,Abarrotes,28,39,28,8,7,7,Distribuidora Norte,False

@@ -1,0 +1,114 @@
+# SmartStock AI
+
+Aplicación académica para ayudar a pequeños comercios a registrar inventario, analizar ventas, estimar demanda semanal y justificar compras. Los archivos en `data/*demo*` contienen datos **sintéticos de demostración**, no ventas reales.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  UI[Streamlit · Requests] --> API[FastAPI · Swagger]
+  API --> DB[(SQLite / SQLAlchemy)]
+  API --> ML[scikit-learn · Joblib]
+  API --> HF[Hugging Face Inference]
+  API --> OL[Ollama · Qwen]
+  API --> RAG[PyMuPDF · ChromaDB · embeddings locales]
+```
+
+Streamlit realiza las operaciones de negocio llamando a la API HTTP. FastAPI expone Swagger en `/docs`. Los modelos supervisados se evalúan respetando el orden temporal; el pedido recomendado lo calcula una fórmula determinista.
+
+## Inicio en macOS con un comando
+
+Desde la raíz del proyecto, ejecuta:
+
+```bash
+./start.sh
+```
+
+En el primer inicio el script valida Python 3.11+, crea `.venv`, instala `requirements.txt`, crea `.env` desde el ejemplo si falta, valida configuración, crea las tablas SQLite, carga los datos sintéticos de manera idempotente, genera/actualiza el PDF, prepara el índice de Chroma y los embeddings, comprueba Ollama/Qwen y arranca FastAPI más Streamlit. En inicios posteriores omite la instalación de paquetes si `requirements.txt` no cambió. Se abre Streamlit en `http://localhost:8501` y Swagger en `http://localhost:8000/docs`; Ctrl+C detiene los servicios del proyecto.
+
+La preparación de RAG requiere conexión a internet solo la primera vez que se descarga el modelo público de embeddings. Si no puede prepararlo, el script muestra el error en vez de marcar RAG como listo. Para intentar iniciar el resto de la app sin RAG, ejecuta manualmente `python scripts/prepare.py --allow-rag-unavailable` antes de arrancar los servidores.
+
+Si el instalador no encuentra Python 3.11+, instala Python desde python.org o ejecuta `brew install python@3.12`. Si no encuentra Ollama, indicará la instalación de la app macOS o `brew install --cask ollama`. El launcher inicia `ollama serve` si hace falta, pero nunca descarga automáticamente Qwen: si el modelo configurado no está instalado, muestra el comando `ollama pull ...` para una decisión explícita.
+
+## Requisitos e instalación manual
+
+Python 3.11 o posterior. El launcher lo configura automáticamente. La instalación manual equivale a:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+El launcher crea SQLite automáticamente (`smartstock.db`) y carga el escenario reproducible con seis productos y seis meses de ventas sintéticas. Para repetirlo manualmente:
+
+```bash
+python data/generate_demo.py
+python data/load_demo.py
+```
+
+El CSV `data/sales_demo.csv` puede importarse también desde Ventas para demostrar `/sales/upload`. El script de carga directo sirve solamente para inicializar la base de demostración.
+
+## Iniciar la aplicación manualmente
+
+En dos terminales con el mismo entorno:
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+```bash
+streamlit run app/main.py
+```
+
+Configura `API_URL` si FastAPI no está en `http://localhost:8000`. La interfaz y API muestran errores concretos cuando el servidor no está disponible.
+
+## Predicción y reabastecimiento
+
+La ruta `POST /forecast` agrega ventas por semana, usa lags y medias móviles, y evalúa Random Forest y Gradient Boosting contra la predicción de la semana anterior. Entrena con el 80 % inicial y prueba con semanas posteriores, calcula métricas sobre ese tramo y luego vuelve a entrenar el estimador ganador con todo el historial antes de pronosticar. Reporta MAE (error absoluto medio en unidades), RMSE y error porcentual solo para semanas cuya demanda real es positiva. Promedios y lags usan solamente semanas anteriores al objetivo. Se requieren al menos 12 semanas utilizables; con menos historial el endpoint responde 422 y no presenta pronóstico.
+
+Los estimadores ganadores distintos de la línea base se guardan en Joblib por producto luego del ajuste final con todo el historial. Se pueden recuperar con `GET /models/{product_id}` y cargarse mediante `ml.predict.load_model`. Si la línea base es la mejor, se selecciona explícitamente como tal y no se guarda un modelo trivial; la ruta de carga responde 404 para ese caso.
+
+Para recomendar una compra se usa `max(0, demanda × max(cobertura, entrega)/7 + stock_seguridad − existencias − pedidos_pendientes)`, redondeado hacia arriba. La demanda semanal se supone uniforme para escalar a plazos más largos; la pantalla muestra los componentes de la cuenta.
+
+## IA externa y local
+
+Hugging Face: configura `HF_TOKEN` y `HF_MODEL` en `.env`. El acceso a Inference Providers depende del modelo, cuenta y cuota; algunos proveedores pueden cobrar o limitar uso. Sin token/configuración, la API responde 503 explicando el requisito y no inventa una respuesta.
+
+Ollama: el launcher detecta la instalación, inicia el daemon local si es necesario y comprueba si el modelo indicado por `OLLAMA_MODEL` ya está descargado. Este equipo tiene `qwen2.5:3b` instalado y se verificó una respuesta real. Si falta, el launcher muestra `ollama pull <modelo>` y espera a que se autorice esa descarga. Ninguno de los servicios generativos determina compras.
+
+Para guardar un token de Hugging Face sin mostrarlo en pantalla, ejecuta `.venv/bin/python scripts/configure_huggingface.py` y pégalo en el prompt oculto. El token se guarda en `.env` con permisos solo para tu usuario. `HF_TOKEN` es opcional para iniciar la app; sin token, la función en línea devuelve un mensaje claro de no configuración.
+
+## RAG de políticas
+
+`data/manual_politicas_demo.md` contiene políticas explícitamente ilustrativas. Genera el PDF fuente con:
+
+```bash
+python data/create_manual_pdf.py
+```
+
+La fase de preparación descarga/carga el modelo local de embeddings configurado y crea la colección persistente en `RAG_CHROMA_PATH` (por defecto `data/chroma`). El sistema extrae páginas con PyMuPDF, recupera fragmentos semánticos y solicita a Ollama una respuesta ceñida al contexto. Se guarda una huella del PDF, modelo de embeddings y tamaño de fragmento; si cualquiera cambia, se reconstruye la colección. La UI muestra archivo, página, sección y fragmento. Si Ollama falla, `answer` queda nulo, `generation_error` explica el fallo y se devuelven los fragmentos recuperados; esto confirma recuperación, no generación.
+
+Para ejecutar verificaciones **reales** de los servicios configurados, usa `.venv/bin/python scripts/verify_services.py`. Hace inferencias reales a Hugging Face si `HF_TOKEN` existe y a Ollama/Qwen; también prueba indexación, búsqueda y respuesta RAG. Estas comprobaciones pueden consumir cuota en el proveedor remoto. En este equipo, la verificación real de Ollama/Qwen y RAG pasó; Hugging Face se omitió por falta de token.
+
+## Historial de inventario
+
+La vista **Historial de movimientos** consulta `GET /inventory/movements` y presenta producto, fecha, cantidad del cambio, motivo y existencias posteriores al movimiento. Tanto los ajustes de inventario como ediciones de existencias desde Productos dejan un movimiento.
+
+## Pruebas
+
+```bash
+pytest
+```
+
+La suite automatizada cubre validación y persistencia de API, pedidos, movimientos, cálculo de compra, evaluación temporal y ajuste final sobre todo el historial. Hugging Face, Ollama y Chroma/PyMuPDF se ejercitan con mocks: no se hacen llamadas a servicios reales ni se requiere token/servidor en `pytest`. Las pruebas reales se ejecutan aparte con el script anterior.
+
+## Casos de demostración
+
+1. Inicia API y UI; ejecuta `python data/generate_demo.py` y `python data/load_demo.py`; abre Predicción de demanda, selecciona producto, genera forecast, inspecciona MAE vs. baseline, calcula compra, pide explicación con proveedor configurado y guarda; consulta Historial de pedidos.
+2. En Consulta documental pregunta por stock de seguridad perecedero. Genera el PDF e inicia Ollama/Qwen para obtener respuesta; inspecciona páginas y extractos. Como validaciones negativas, importa CSV vacío/columnas incorrectas, prueba ID desconocido, y solicita ajuste de inventario que deje stock negativo; la API responde con errores 422/404 legibles.
+
+## Estructura
+
+`backend/` API y contratos; `database/` SQLAlchemy; `ml/` features y evaluación; `inventory/` compra determinista; `ai/` conectores reales; `rag/` recuperación; `app/views/` secciones de Streamlit (sin multipágina automática duplicada) y `app/services/` clientes HTTP; `data/` manual/datos sintéticos; `docs/` especificación funcional y arquitectura; `tests/` pruebas.

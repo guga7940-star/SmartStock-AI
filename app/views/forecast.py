@@ -1,0 +1,50 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+from app.services.api import call
+
+def show(mode="forecast"):
+    st.header("Predicción de demanda" if mode=="forecast" else "Recomendación de compra")
+    products=call("GET","/products") or []
+    if not products: st.info("Registra productos e importa al menos 12 semanas de ventas antes de predecir."); return
+    p=st.selectbox("Producto",products,format_func=lambda x:f"{x['id']} · {x['name']}")
+    if mode=="forecast" and st.button("Entrenar, evaluar y pronosticar la siguiente semana",type="primary"):
+        result=call("POST","/forecast",json={"product_id":p["id"]})
+        if result:
+            st.session_state.last_forecast=result
+            st.success(f"Demanda estimada para {result['target_week']}: {result['demand']} unidades ({result['model']}).")
+    result=st.session_state.get("last_forecast")
+    if result and result["product_id"]==p["id"] and mode=="forecast":
+        a,b,c=st.columns(3); a.metric("Modelo elegido",result["model"]); b.metric("MAE",f"{result['mae']:.2f}"); c.metric("MAE línea base",f"{result['baseline_mae']:.2f}")
+        pct="No calculable (sin semanas con demanda positiva)" if result["mape_nonzero_pct"] is None else f"{result['mape_nonzero_pct']:.1f}%"
+        st.caption(f"RMSE: {result['rmse']:.2f} · Error porcentual absoluto medio en semanas con demanda positiva: {pct}; semanas con demanda cero excluidas: {result['zero_actual_weeks']}. {result['test_weeks']} semanas de prueba temporal.")
+        table=pd.DataFrame([{"Modelo":k,"MAE":v["mae"],"RMSE":v["rmse"],"Error % (real > 0)":v["mape_nonzero_pct"]} for k,v in result["models"].items()]+[{"Modelo":"Línea base (semana anterior)","MAE":result["baseline_mae"],"RMSE":result["baseline_rmse"],"Error % (real > 0)":result["baseline_mape_nonzero_pct"]}])
+        st.dataframe(table,use_container_width=True,hide_index=True)
+        comparison=pd.DataFrame(result["test_comparison"]).melt(id_vars="week",var_name="Serie",value_name="Unidades")
+        st.plotly_chart(px.line(comparison,x="week",y="Unidades",color="Serie",markers=True,title="Prueba temporal: ventas reales, modelos y línea base"),use_container_width=True)
+        if result["history"]:
+            hist=pd.DataFrame(result["history"]); hist["date"]=pd.to_datetime(hist.date)
+            st.plotly_chart(px.line(hist,x="date",y="quantity",title="Ventas históricas del producto",labels={"date":"Fecha","quantity":"Unidades"}),use_container_width=True)
+    if mode=="recommendation":
+        if not result or result.get("product_id")!=p["id"]:
+            st.info("Genera primero el pronóstico de este producto en la sección Predicción de demanda.")
+            return
+        coverage=st.number_input("Periodo de cobertura (días)",min_value=1,max_value=90,value=7); pending=st.number_input("Pedidos pendientes",min_value=0,step=1)
+        if st.button("Calcular recomendación"):
+            recommendation=call("POST","/inventory/recommendation",json={"product_id":p["id"],"forecast_units":result["demand"],"coverage_days":coverage,"pending_units":pending})
+            if recommendation: st.session_state.recommendation=recommendation
+        rec=st.session_state.get("recommendation")
+        if rec and rec["product_id"]==p["id"]:
+            left,right=st.columns(2)
+            left.metric("Cantidad sugerida",f"{rec['suggested_quantity']} unidades")
+            right.metric("Demanda durante cobertura",f"{rec['demand_during_coverage']:.2f} unidades",help=f"Cobertura aplicada: {rec['coverage_days']} días; toma el mayor entre cobertura y tiempo de entrega.")
+            st.markdown("#### Componentes del cálculo")
+            st.dataframe(pd.DataFrame([
+                {"Componente":"Demanda durante cobertura","Unidades":rec["demand_during_coverage"]},
+                {"Componente":"Stock de seguridad","Unidades":rec["safety_stock"]},
+                {"Componente":"Existencias actuales","Unidades":-rec["available_stock"]},
+                {"Componente":"Pedidos pendientes","Unidades":-rec["pending_units"]},
+            ]),hide_index=True,use_container_width=True)
+            st.info(rec["justification"])
+            if st.button("Guardar pedido sugerido") and rec["suggested_quantity"]>0:
+                if call("POST","/orders",json={"items":[{"product_id":p["id"],"quantity":rec["suggested_quantity"]}]}): st.success("Pedido guardado en el historial.")

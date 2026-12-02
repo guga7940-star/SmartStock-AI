@@ -82,7 +82,7 @@ Groq es el proveedor en línea de SmartStock. Crea una API key gratuita en [Groq
 
 El script almacena `GROQ_API_KEY` en `.env` con permisos solo para tu usuario. El modelo predeterminado es `openai/gpt-oss-20b` y se puede cambiar con `GROQ_MODEL`. Groq ofrece un nivel gratuito sujeto a modelos disponibles y límites de solicitudes/tokens de la cuenta; al alcanzar el límite, SmartStock informa el error y no inventa respuestas. La inferencia en línea se ejecuta solo al pulsar **Consultar Groq**. Se confirmó una respuesta real de Groq desde la aplicación; `pytest` usa mocks y no consume cuota.
 
-Ollama/Qwen corre en tu Mac y es la alternativa local sin costo por consulta. El launcher detecta la instalación, inicia el daemon si hace falta y comprueba si el modelo `OLLAMA_MODEL` está descargado. Este equipo tiene `qwen2.5:3b` instalado y se verificó una respuesta real. Si falta, el launcher muestra `ollama pull <modelo>` para que decidas descargarlo. Ninguno de los servicios generativos determina compras. Sin `GROQ_API_KEY`, la ruta en línea responde 503 con una instrucción clara.
+Ollama/Qwen se ejecuta localmente y es la alternativa sin costo por consulta. El launcher detecta la instalación, inicia el daemon si hace falta y comprueba si el modelo `OLLAMA_MODEL` está descargado. Este equipo tiene `qwen2.5:3b` instalado y se verificó una respuesta real. Si falta, el launcher muestra `ollama pull <modelo>` para que decidas descargarlo. Ninguno de los servicios generativos determina compras. Sin `GROQ_API_KEY`, la ruta en línea responde 503 con una instrucción clara.
 
 ## RAG de políticas
 

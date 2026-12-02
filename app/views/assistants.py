@@ -3,7 +3,7 @@ from app.services.api import call
 
 def show():
     st.header("Asistentes IA")
-    st.caption("Groq ofrece consultas en línea con límites del nivel gratuito; Ollama / Qwen se ejecuta localmente en tu Mac. Las respuestas explican datos ya calculados y no determinan cantidades de compra.")
+    st.caption("Groq ofrece consultas en línea con límites del nivel gratuito; Ollama / Qwen se ejecuta localmente. Las respuestas explican datos ya calculados y no determinan cantidades de compra.")
     scenario=st.text_area("Escenario a explicar (JSON)",value='{"producto":"Producto demo","demanda_pronosticada":52,"existencias":12,"stock_seguridad":10,"pedido_sugerido":50,"riesgo":"alto"}')
     import json
     try: data=json.loads(scenario)

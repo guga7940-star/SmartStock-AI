@@ -31,7 +31,11 @@ def show(mode="forecast"):
         if not result or result.get("product_id")!=p["id"]:
             st.info("Genera primero el pronóstico de este producto en la sección Predicción de demanda.")
             return
-        coverage=st.number_input("Periodo de cobertura (días)",min_value=1,max_value=90,value=7,help="Días que quieres cubrir con existencias. Si la entrega del proveedor tarda más, se usa ese plazo."); pending=st.number_input("Pedidos pendientes",min_value=0,step=1,help="Unidades de este producto ya pedidas y aún no recibidas.")
+        st.caption("Producto al que se aplicará el pronóstico. Usa el mismo producto para el que generaste la predicción.")
+        coverage=st.number_input("Días de cobertura",min_value=1,max_value=90,value=7,help="Días de demanda que quieres cubrir con el inventario disponible.")
+        st.caption("¿Por cuántos días quieres tener producto disponible? 7 significa una semana. Si el proveedor tarda más, el cálculo usa el plazo de entrega mayor.")
+        pending=st.number_input("Pedidos pendientes (unidades)",min_value=0,step=1,help="Unidades de este producto ya pedidas al proveedor y que todavía no recibes.")
+        st.caption("Escribe las unidades que ya pediste y aún no llegan; por ejemplo, 5 si hay cinco en camino. Pon 0 si no tienes pedidos pendientes. No incluyas las existencias actuales.")
         if st.button("Calcular recomendación"):
             recommendation=call("POST","/inventory/recommendation",json={"product_id":p["id"],"forecast_units":result["demand"],"coverage_days":coverage,"pending_units":pending})
             if recommendation: st.session_state.recommendation=recommendation

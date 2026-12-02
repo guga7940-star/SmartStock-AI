@@ -7,7 +7,9 @@ def show(mode="forecast"):
     st.header("Predicción de demanda" if mode=="forecast" else "Recomendación de compra")
     products=call("GET","/products") or []
     if not products: st.info("Registra productos e importa al menos 12 semanas de ventas antes de predecir."); return
-    p=st.selectbox("Producto",products,format_func=lambda x:f"{x['id']} · {x['name']}")
+    products_by_id={item["id"]:item for item in products}
+    product_id=st.selectbox("Producto",list(products_by_id),format_func=lambda pid:f"{pid} · {products_by_id[pid]['name']}",key="selected_product_id")
+    p=products_by_id[product_id]
     if mode=="forecast" and st.button("Entrenar, evaluar y pronosticar la siguiente semana",type="primary"):
         result=call("POST","/forecast",json={"product_id":p["id"]})
         if result:
@@ -47,4 +49,5 @@ def show(mode="forecast"):
             ]),hide_index=True,use_container_width=True)
             st.info(rec["justification"])
             if st.button("Guardar pedido sugerido") and rec["suggested_quantity"]>0:
-                if call("POST","/orders",json={"items":[{"product_id":p["id"],"quantity":rec["suggested_quantity"]}]}): st.success("Pedido guardado en el historial.")
+                if call("POST","/orders",json={"items":[{"product_id":p["id"],"quantity":rec["suggested_quantity"]}]}):
+                    st.success(f"Pedido guardado: {rec['suggested_quantity']} unidades de {p['name']} ({p['id']}).")

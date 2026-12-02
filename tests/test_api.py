@@ -55,6 +55,16 @@ def test_inventory_rejects_negative_result_and_order_persists():
     assert created.status_code==201
     assert client.get("/orders/history").json()[0]["items"][0]["quantity"]==5
 
+def test_order_history_keeps_selected_product_id_and_name():
+    item=product("P006"); item["name"]="Frijol 1 kg"
+    assert client.post("/products",json=item).status_code==201
+    created=client.post("/orders",json={"items":[{"product_id":"P006","quantity":3}]})
+    assert created.status_code==201
+    saved=client.get("/orders/history").json()[0]["items"][0]
+    assert saved["product_id"]=="P006"
+    assert saved["product_name"]=="Frijol 1 kg"
+    assert saved["quantity"]==3
+
 def test_inventory_movements_include_date_reason_and_resulting_stock():
     client.post("/products",json=product())
     client.put("/inventory/x1",params={"quantity":5,"reason":"Recepción"})

@@ -34,6 +34,15 @@ def test_product_crud_and_validation():
     assert client.post("/products",json=bad).status_code==422
     assert client.delete("/products/x1").status_code==200
 
+def test_dashboard_top_products_uses_recognizable_product_names():
+    item=product("P006"); item["name"]="Frijol 1 kg"
+    assert client.post("/products",json=item).status_code==201
+    csv=b"fecha,producto_id,cantidad,precio_unitario,promocion\n2026-11-01,P006,5,39,false\n"
+    assert client.post("/sales/upload",files={"file":("ventas.csv",csv,"text/csv")}).status_code==200
+    dashboard=client.get("/dashboard").json()
+    assert dashboard["top_products"][0]["product_id"]=="P006"
+    assert dashboard["top_products"][0]["product_name"]=="Frijol 1 kg"
+
 def test_sales_upload_validates_columns_and_product_ids():
     client.post("/products",json=product())
     good=b"fecha,producto_id,cantidad,precio_unitario,promocion\n2026-01-01,x1,4,3,false\n"

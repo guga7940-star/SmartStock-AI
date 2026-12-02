@@ -124,6 +124,7 @@ def dashboard(db: Session=Depends(get_db)):
         monday=s.date-timedelta(days=s.date.weekday()); by_week[monday.isoformat()]=by_week.get(monday.isoformat(),0)+s.quantity*s.unit_price
     top={}
     for s in sales: top[s.product_id]=top.get(s.product_id,0)+s.quantity
+    product_names={p.id:p.name for p in prods}
     weekdays={name:0 for name in ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"]}
     for s in sales: weekdays[list(weekdays)[s.date.weekday()]]+=s.quantity
     cutoff=date.today()-timedelta(days=28)
@@ -136,7 +137,7 @@ def dashboard(db: Session=Depends(get_db)):
             "inventory_value":round(sum(p.stock*p.purchase_price for p in prods),2),"low_stock":sum(p.stock<=p.min_stock for p in prods),
             "excess_inventory":excess,
             "forecasts":db.query(Forecast).count(),"weekly_sales":[{"week":k,"sales":v} for k,v in sorted(by_week.items())],
-            "top_products":[{"product_id":k,"units":v} for k,v in sorted(top.items(),key=lambda x:x[1],reverse=True)[:10]],
+            "top_products":[{"product_id":k,"product_name":product_names.get(k,k),"units":v} for k,v in sorted(top.items(),key=lambda x:x[1],reverse=True)[:10]],
             "weekday_sales":[{"weekday":k,"units":v} for k,v in weekdays.items()]}
 
 @app.post("/forecast")

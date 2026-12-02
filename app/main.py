@@ -39,7 +39,7 @@ if page=="Dashboard":
             st.dataframe(pd.DataFrame(data["excess_inventory"]).rename(columns=labels),use_container_width=True,hide_index=True)
         a,b=st.columns(2)
         if data["weekly_sales"]: a.plotly_chart(px.bar(pd.DataFrame(data["weekly_sales"]),x="week",y="sales",title="Ventas semanales",labels={"week":"Semana","sales":"Ventas ($)"}),use_container_width=True)
-        if data["top_products"]: b.plotly_chart(px.bar(pd.DataFrame(data["top_products"]),x="product_id",y="units",title="Productos más vendidos",labels={"product_id":"Producto","units":"Unidades"}),use_container_width=True)
+        if data["top_products"]: b.plotly_chart(px.bar(pd.DataFrame(data["top_products"]),x="product_name",y="units",title="Productos más vendidos",labels={"product_name":"Producto","units":"Unidades"}),use_container_width=True)
         if data["weekday_sales"]: st.plotly_chart(px.bar(pd.DataFrame(data["weekday_sales"]),x="weekday",y="units",title="Unidades vendidas por día de la semana",labels={"weekday":"Día","units":"Unidades"}),use_container_width=True)
         st.caption("Indicadores calculados a partir de registros guardados. Sin ventas, las gráficas no se muestran.")
 elif page=="Productos": products.show()

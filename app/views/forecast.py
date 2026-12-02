@@ -8,7 +8,7 @@ def show(mode="forecast"):
     products=call("GET","/products") or []
     if not products: st.info("Registra productos e importa al menos 12 semanas de ventas antes de predecir."); return
     products_by_id={item["id"]:item for item in products}
-    product_id=st.selectbox("Producto",list(products_by_id),format_func=lambda pid:f"{pid} · {products_by_id[pid]['name']}",key="selected_product_id")
+    product_id=st.selectbox("Producto",list(products_by_id),format_func=lambda pid:f"{pid} · {products_by_id[pid]['name']}",key="selected_product_id",help="La misma selección se conserva entre Predicción y Recomendación.")
     p=products_by_id[product_id]
     if mode=="forecast" and st.button("Entrenar, evaluar y pronosticar la siguiente semana",type="primary"):
         result=call("POST","/forecast",json={"product_id":p["id"]})
@@ -31,7 +31,7 @@ def show(mode="forecast"):
         if not result or result.get("product_id")!=p["id"]:
             st.info("Genera primero el pronóstico de este producto en la sección Predicción de demanda.")
             return
-        coverage=st.number_input("Periodo de cobertura (días)",min_value=1,max_value=90,value=7); pending=st.number_input("Pedidos pendientes",min_value=0,step=1)
+        coverage=st.number_input("Periodo de cobertura (días)",min_value=1,max_value=90,value=7,help="Días que quieres cubrir con existencias. Si la entrega del proveedor tarda más, se usa ese plazo."); pending=st.number_input("Pedidos pendientes",min_value=0,step=1,help="Unidades de este producto ya pedidas y aún no recibidas.")
         if st.button("Calcular recomendación"):
             recommendation=call("POST","/inventory/recommendation",json={"product_id":p["id"],"forecast_units":result["demand"],"coverage_days":coverage,"pending_units":pending})
             if recommendation: st.session_state.recommendation=recommendation

@@ -4,7 +4,7 @@ from app.services.api import call
 def show():
     st.header("Asistentes IA")
     st.caption("Groq ofrece consultas en línea con límites del nivel gratuito; Ollama / Qwen se ejecuta localmente. Las respuestas explican datos ya calculados y no determinan cantidades de compra.")
-    scenario=st.text_area("Escenario a explicar (JSON)",value='{"producto":"Producto demo","demanda_pronosticada":52,"existencias":12,"stock_seguridad":10,"pedido_sugerido":50,"riesgo":"alto"}')
+    scenario=st.text_area("Escenario a explicar (JSON)",value='{"producto":"Producto demo","demanda_pronosticada":52,"existencias":12,"stock_seguridad":10,"pedido_sugerido":50,"riesgo":"alto"}',height=140,help="Pega un objeto JSON con el pronóstico, existencias y pedido sugerido. El modelo explica estos datos; no calcula ni modifica la cantidad.")
     import json
     try: data=json.loads(scenario)
     except json.JSONDecodeError: st.error("El escenario debe ser JSON válido."); return
@@ -22,7 +22,7 @@ def show():
 def show_documents():
     st.header("Consulta documental")
     st.caption("La respuesta se genera con Qwen usando fragmentos recuperados del PDF. Las fuentes se muestran para verificación directa.")
-    question=st.text_input("Pregunta sobre las políticas del manual")
+    question=st.text_input("Pregunta sobre las políticas del manual",placeholder="Ejemplo: ¿qué stock de seguridad recomienda para perecederos?",help="Pregunta sobre el contenido del PDF cargado. La respuesta incluirá los fragmentos recuperados para que puedas comprobarla.")
     if st.button("Buscar en el manual") and question:
         result=call("POST","/documents/ask",json={"question":question})
         if result:

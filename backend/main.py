@@ -175,8 +175,8 @@ def recommendation(body: RecommendationIn, db: Session=Depends(get_db)):
 
 @app.post("/assistant/online")
 def assistant_online(body: AssistantIn):
-    from ai.huggingface_service import explain
-    try: return {"answer":explain(body.scenario),"provider":"Hugging Face"}
+    from ai.groq_service import explain
+    try: return {"answer":explain(body.scenario),"provider":"Groq"}
     except RuntimeError as exc: raise HTTPException(503,str(exc)) from exc
 
 @app.post("/assistant/local")

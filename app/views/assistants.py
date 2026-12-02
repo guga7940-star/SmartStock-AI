@@ -3,18 +3,20 @@ from app.services.api import call
 
 def show():
     st.header("Asistentes IA")
-    st.caption("Hugging Face y Ollama generan explicaciones sobre datos ya calculados; sus respuestas no determinan cantidades de compra.")
+    st.caption("Groq ofrece consultas en línea con límites del nivel gratuito; Ollama / Qwen se ejecuta localmente en tu Mac. Las respuestas explican datos ya calculados y no determinan cantidades de compra.")
     scenario=st.text_area("Escenario a explicar (JSON)",value='{"producto":"Producto demo","demanda_pronosticada":52,"existencias":12,"stock_seguridad":10,"pedido_sugerido":50,"riesgo":"alto"}')
     import json
     try: data=json.loads(scenario)
     except json.JSONDecodeError: st.error("El escenario debe ser JSON válido."); return
-    left,right=st.columns(2)
-    with left:
-        if st.button("Consultar Hugging Face"):
+    cloud,local=st.columns(2)
+    with cloud:
+        st.markdown("**Groq · servicio en línea**")
+        if st.button("Consultar Groq"):
             answer=call("POST","/assistant/online",json={"scenario":data})
             if answer: st.write(answer["answer"])
-    with right:
-        if st.button("Consultar Ollama / Qwen"):
+    with local:
+        st.markdown("**Local · sin costo por consulta**")
+        if st.button("Consultar Ollama / Qwen", type="primary"):
             answer=call("POST","/assistant/local",json={"scenario":data})
             if answer: st.write(answer["answer"])
 def show_documents():

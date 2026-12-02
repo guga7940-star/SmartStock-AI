@@ -80,10 +80,10 @@ def test_order_with_unknown_product_is_rejected_without_saving():
     assert client.get("/orders/history").json()==[]
 
 def test_external_routes_use_service_and_return_provider(monkeypatch):
-    from ai import huggingface_service, ollama_service
-    monkeypatch.setattr(huggingface_service,"explain",lambda scenario:"respuesta real mockeada")
+    from ai import groq_service, ollama_service
+    monkeypatch.setattr(groq_service,"explain",lambda scenario:"respuesta real mockeada")
     monkeypatch.setattr(ollama_service,"explain",lambda scenario:"respuesta local mockeada")
-    assert client.post("/assistant/online",json={"scenario":{"stock":3}}).json()=={"answer":"respuesta real mockeada","provider":"Hugging Face"}
+    assert client.post("/assistant/online",json={"scenario":{"stock":3}}).json()=={"answer":"respuesta real mockeada","provider":"Groq"}
     assert client.post("/assistant/local",json={"scenario":{"stock":3}}).json()=={"answer":"respuesta local mockeada","provider":"Ollama"}
 
 def test_document_route_reports_missing_generation_without_faking_answer(monkeypatch):

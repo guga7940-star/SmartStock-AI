@@ -13,7 +13,7 @@ Pequeños comercios suelen decidir compras con registros dispersos y poca visibi
 - Mostrar métricas del negocio e historial de modelos/pedidos.
 - Entrenar/evaluar modelos temporales y guardar pronóstico.
 - Calcular y persistir compras sugeridas.
-- Consultar Hugging Face, Ollama y fragmentos del manual PDF con fuentes trazables.
+- Consultar Groq, Ollama y fragmentos del manual PDF con fuentes trazables.
 
 ### No funcionales
 
@@ -41,7 +41,7 @@ flowchart TB
   F --> P[Productos / inventario / ventas]
   F --> M[ML temporal]
   F --> R[Reabastecimiento determinista]
-  F --> A[Hugging Face / Ollama]
+  F --> A[Groq / Ollama]
   F --> D[PyMuPDF → chunks → embeddings → Chroma]
   P --> DB[(SQLAlchemy / SQLite)]
   M --> DB
@@ -62,7 +62,7 @@ La demanda semanal se extiende proporcionalmente a `max(cobertura, lead time)` d
 
 ## IA en línea, local y RAG
 
-Hugging Face usa InferenceClient y `HF_TOKEN`/`HF_MODEL`; Ollama usa API HTTP `/api/chat` con modelo Qwen configurable. Timeout y errores se devuelven al usuario. Ambos explican escenarios estructurados sin cambiar cálculo.
+Groq usa su API de chat compatible con OpenAI y las variables `GROQ_API_KEY`/`GROQ_MODEL`; Ollama usa API HTTP `/api/chat` con Qwen configurable. Timeout y errores, incluidos los límites del nivel gratuito, se devuelven al usuario. Ambos explican escenarios estructurados sin cambiar el cálculo.
 
 RAG extrae páginas PDF con PyMuPDF, fragmenta con solapamiento, añade metadatos de página y sección, genera embeddings locales Sentence Transformers y almacena en colección persistente Chroma. Una huella SHA-256 del PDF, modelo de embeddings y configuración de fragmentos reconstruye el índice cuando cambia cualquiera. Recupera cuatro fragmentos como máximo y manda pregunta/contexto a Qwen con instrucción de contestar sólo con las fuentes. Si Ollama no está, `answer` es nulo, `generation_error` explica el fallo y se conservan las fuentes, sin texto simulado. Manual académico ilustrativo: `data/manual_politicas_demo.md`.
 
@@ -70,4 +70,4 @@ RAG extrae páginas PDF con PyMuPDF, fragmenta con solapamiento, añade metadato
 
 `pytest` cubre cálculo de compra, evaluación temporal, ajuste final con todo el historial, retirada de modelos obsoletos, validación/persistencia de API, movimientos, pedidos, huella y reconstrucción RAG. Los conectores externos se prueban con mocks; la suite no requiere token ni servidor Ollama.
 
-Usar `data/generate_demo.py`, `data/load_demo.py`; iniciar `uvicorn backend.main:app --reload` y `streamlit run app/main.py`. Crear producto en Productos; cargar CSV; ir a Predicción, seleccionar producto y entrenar; revisar MAE/baseline; calcular y guardar pedido; consultar Historial. Para IA definir token o iniciar Ollama. Para RAG generar PDF y preguntar sobre sus reglas; comparar cita y fragmento con PDF.
+Usar `data/generate_demo.py`, `data/load_demo.py`; iniciar `uvicorn backend.main:app --reload` y `streamlit run app/main.py`. Crear producto en Productos; cargar CSV; ir a Predicción, seleccionar producto y entrenar; revisar MAE/baseline; calcular y guardar pedido; consultar Historial. Para IA en línea definir `GROQ_API_KEY`; para IA local iniciar Ollama/Qwen. Para RAG generar PDF y preguntar sobre sus reglas; comparar cita y fragmento con PDF.

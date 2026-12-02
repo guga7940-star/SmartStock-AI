@@ -26,7 +26,7 @@ def main() -> int:
 
     from dotenv import load_dotenv
     load_dotenv(env_path,override=False)
-    required=["DATABASE_URL","API_URL","HF_MODEL","OLLAMA_URL","OLLAMA_MODEL","RAG_EMBEDDING_MODEL","RAG_PDF_PATH","RAG_CHROMA_PATH"]
+    required=["DATABASE_URL","API_URL","GROQ_MODEL","OLLAMA_URL","OLLAMA_MODEL","RAG_EMBEDDING_MODEL","RAG_PDF_PATH","RAG_CHROMA_PATH"]
     missing=[key for key in required if not os.getenv(key," ").strip()]
     if missing:
         print("Missing required configuration values: "+", ".join(missing),file=sys.stderr)
@@ -40,8 +40,8 @@ def main() -> int:
         if parsed.scheme not in ("http","https") or not parsed.netloc:
             print(f"{key} must be an http(s) URL.",file=sys.stderr)
             return 2
-    if not os.getenv("HF_TOKEN"):
-        print("Hugging Face: HF_TOKEN is not configured; the online assistant will return a clear 503 until you add it to .env.")
+    if not os.getenv("GROQ_API_KEY"):
+        print("Groq: GROQ_API_KEY is not configured; the online assistant will return a clear 503 until you add it to .env.")
 
     csv_files=(ROOT/"data/products_demo.csv",ROOT/"data/sales_demo.csv")
     demo_invalid=any(not path.exists() for path in csv_files)

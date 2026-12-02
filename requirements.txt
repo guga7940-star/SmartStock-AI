@@ -11,7 +11,6 @@ pydantic>=2.6
 python-multipart>=0.0.9
 plotly>=5.19
 python-dotenv>=1.0
-huggingface_hub>=0.24
 PyMuPDF>=1.24
 langchain-text-splitters>=0.2
 chromadb>=0.5,<2

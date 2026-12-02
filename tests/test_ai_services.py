@@ -1,33 +1,49 @@
 import pytest
-from ai import huggingface_service, ollama_service
+from ai import groq_service, ollama_service
 
-def test_huggingface_calls_configured_inference_client(monkeypatch):
+
+def test_groq_calls_configured_chat_completions_api(monkeypatch):
     calls={}
-    class Client:
-        def __init__(self,**kwargs): calls["client"]=kwargs
-        def chat_completion(self,**kwargs):
-            calls["request"]=kwargs
-            return type("Result",(),{"choices":[type("Choice",(),{"message":type("Message",(),{"content":"Explicación consultada"})()})()]})()
-    monkeypatch.setenv("HF_TOKEN","test-token")
-    monkeypatch.setenv("HF_MODEL","test/model")
-    monkeypatch.setattr(huggingface_service,"InferenceClient",Client)
-    assert huggingface_service.explain({"stock":4})=="Explicación consultada"
-    assert calls["client"]["token"]=="test-token"
-    assert calls["client"]["model"]=="test/model"
-    assert calls["request"]["messages"][-1]["content"]=='{"stock": 4}'
+    class Response:
+        status_code=200
+        def raise_for_status(self): pass
+        def json(self): return {"choices":[{"message":{"content":"Explicación consultada"}}]}
+    def post(url,**kwargs): calls.update(url=url,**kwargs); return Response()
+    monkeypatch.setenv("GROQ_API_KEY","test-key")
+    monkeypatch.setenv("GROQ_MODEL","test/model")
+    monkeypatch.setattr(groq_service.requests,"post",post)
+    assert groq_service.explain({"stock":4})=="Explicación consultada"
+    assert calls["url"]=="https://api.groq.com/openai/v1/chat/completions"
+    assert calls["headers"]["Authorization"]=="Bearer test-key"
+    assert calls["json"]["model"]=="test/model"
+    assert calls["json"]["messages"][-1]["content"]=='{"stock": 4}'
 
-def test_huggingface_missing_token_and_empty_provider_response(monkeypatch):
-    monkeypatch.delenv("HF_TOKEN",raising=False)
-    with pytest.raises(RuntimeError,match="Falta HF_TOKEN"):
-        huggingface_service.explain({})
-    monkeypatch.setenv("HF_TOKEN","test-token")
-    class EmptyClient:
-        def __init__(self,**kwargs): pass
-        def chat_completion(self,**kwargs):
-            return type("Result",(),{"choices":[type("Choice",(),{"message":type("Message",(),{"content":" "})()})()]})()
-    monkeypatch.setattr(huggingface_service,"InferenceClient",EmptyClient)
+
+def test_groq_missing_key_and_empty_provider_response(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY",raising=False)
+    with pytest.raises(RuntimeError,match="Falta GROQ_API_KEY"):
+        groq_service.explain({})
+    monkeypatch.setenv("GROQ_API_KEY","test-key")
+    class EmptyResponse:
+        status_code=200
+        def raise_for_status(self): pass
+        def json(self): return {"choices":[{"message":{"content":" "}}]}
+    monkeypatch.setattr(groq_service.requests,"post",lambda *args,**kwargs:EmptyResponse())
     with pytest.raises(RuntimeError,match="respuesta vacía"):
-        huggingface_service.explain({})
+        groq_service.explain({})
+
+
+def test_groq_rate_limit_returns_free_tier_guidance(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY","test-key")
+    class RateLimitedResponse:
+        status_code=429
+        def raise_for_status(self): raise groq_service.requests.HTTPError("429",response=self)
+        @property
+        def text(self): return "rate limit"
+    monkeypatch.setattr(groq_service.requests,"post",lambda *args,**kwargs:RateLimitedResponse())
+    with pytest.raises(RuntimeError,match="límite de uso de tu nivel gratuito"):
+        groq_service.explain({})
+
 
 def test_ollama_posts_to_configured_model_and_handles_invalid_response(monkeypatch):
     calls={}

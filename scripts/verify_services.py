@@ -13,15 +13,15 @@ load_dotenv(ROOT/".env")
 
 def main():
     failures=0
-    if os.getenv("HF_TOKEN"):
+    if os.getenv("GROQ_API_KEY"):
         try:
-            from ai.huggingface_service import explain
+            from ai.groq_service import explain
             answer=explain({"task":"connection_check","instruction":"Responde con una frase breve indicando que estás disponible."})
-            print(f"Hugging Face: inference responded ({len(answer)} characters).")
+            print(f"Groq: inference responded ({len(answer)} characters).")
         except Exception as exc:
-            failures+=1; print(f"Hugging Face: configured but inference failed: {exc}")
+            failures+=1; print(f"Groq: configured but inference failed: {exc}")
     else:
-        print("Hugging Face: skipped; HF_TOKEN is not configured.")
+        print("Groq: skipped; GROQ_API_KEY is not configured.")
 
     ollama_url=os.getenv("OLLAMA_URL","http://localhost:11434").rstrip("/")
     model=os.getenv("OLLAMA_MODEL","qwen2.5:3b")

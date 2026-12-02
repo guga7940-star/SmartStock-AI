@@ -9,7 +9,7 @@ flowchart LR
   UI[Streamlit · Requests] --> API[FastAPI · Swagger]
   API --> DB[(SQLite / SQLAlchemy)]
   API --> ML[scikit-learn · Joblib]
-  API --> HF[Hugging Face Inference]
+  API --> GR[Groq API]
   API --> OL[Ollama · Qwen]
   API --> RAG[PyMuPDF · ChromaDB · embeddings locales]
 ```
@@ -72,13 +72,17 @@ Los estimadores ganadores distintos de la línea base se guardan en Joblib por p
 
 Para recomendar una compra se usa `max(0, demanda × max(cobertura, entrega)/7 + stock_seguridad − existencias − pedidos_pendientes)`, redondeado hacia arriba. La demanda semanal se supone uniforme para escalar a plazos más largos; la pantalla muestra los componentes de la cuenta.
 
-## IA externa y local
+## IA en línea y local
 
-Hugging Face: configura `HF_TOKEN` y `HF_MODEL` en `.env`. El acceso a Inference Providers depende del modelo, cuenta y cuota; algunos proveedores pueden cobrar o limitar uso. Sin token/configuración, la API responde 503 explicando el requisito y no inventa una respuesta.
+Groq es el proveedor en línea de SmartStock. Crea una API key gratuita en [GroqCloud](https://console.groq.com/keys) y guárdala sin mostrarla en pantalla con:
 
-Ollama: el launcher detecta la instalación, inicia el daemon local si es necesario y comprueba si el modelo indicado por `OLLAMA_MODEL` ya está descargado. Este equipo tiene `qwen2.5:3b` instalado y se verificó una respuesta real. Si falta, el launcher muestra `ollama pull <modelo>` y espera a que se autorice esa descarga. Ninguno de los servicios generativos determina compras.
+```bash
+.venv/bin/python scripts/configure_groq.py
+```
 
-Para guardar un token de Hugging Face sin mostrarlo en pantalla, ejecuta `.venv/bin/python scripts/configure_huggingface.py` y pégalo en el prompt oculto. El token se guarda en `.env` con permisos solo para tu usuario. `HF_TOKEN` es opcional para iniciar la app; sin token, la función en línea devuelve un mensaje claro de no configuración.
+El script almacena `GROQ_API_KEY` en `.env` con permisos solo para tu usuario. El modelo predeterminado es `openai/gpt-oss-20b` y se puede cambiar con `GROQ_MODEL`. Groq ofrece un nivel gratuito sujeto a modelos disponibles y límites de solicitudes/tokens de la cuenta; al alcanzar el límite, SmartStock informa el error y no inventa respuestas. La inferencia en línea se ejecuta solo al pulsar **Consultar Groq**. No se ha validado una llamada real en esta máquina; `pytest` usa mocks y no consume cuota.
+
+Ollama/Qwen corre en tu Mac y es la alternativa local sin costo por consulta. El launcher detecta la instalación, inicia el daemon si hace falta y comprueba si el modelo `OLLAMA_MODEL` está descargado. Este equipo tiene `qwen2.5:3b` instalado y se verificó una respuesta real. Si falta, el launcher muestra `ollama pull <modelo>` para que decidas descargarlo. Ninguno de los servicios generativos determina compras. Sin `GROQ_API_KEY`, la ruta en línea responde 503 con una instrucción clara.
 
 ## RAG de políticas
 
@@ -90,7 +94,7 @@ python data/create_manual_pdf.py
 
 La fase de preparación descarga/carga el modelo local de embeddings configurado y crea la colección persistente en `RAG_CHROMA_PATH` (por defecto `data/chroma`). El sistema extrae páginas con PyMuPDF, recupera fragmentos semánticos y solicita a Ollama una respuesta ceñida al contexto. Se guarda una huella del PDF, modelo de embeddings y tamaño de fragmento; si cualquiera cambia, se reconstruye la colección. La UI muestra archivo, página, sección y fragmento. Si Ollama falla, `answer` queda nulo, `generation_error` explica el fallo y se devuelven los fragmentos recuperados; esto confirma recuperación, no generación.
 
-Para ejecutar verificaciones **reales** de los servicios configurados, usa `.venv/bin/python scripts/verify_services.py`. Hace inferencias reales a Hugging Face si `HF_TOKEN` existe y a Ollama/Qwen; también prueba indexación, búsqueda y respuesta RAG. Estas comprobaciones pueden consumir cuota en el proveedor remoto. En este equipo, la verificación real de Ollama/Qwen y RAG pasó; Hugging Face se omitió por falta de token.
+Para ejecutar verificaciones **reales** de los servicios configurados, usa `.venv/bin/python scripts/verify_services.py`. Hace una inferencia real a Groq si `GROQ_API_KEY` existe y a Ollama/Qwen; también prueba indexación, búsqueda y respuesta RAG. Estas comprobaciones pueden consumir cuota/límites del proveedor remoto. En este equipo, la verificación real de Ollama/Qwen y RAG pasó; Groq aún debe probarse con una clave configurada.
 
 ## Historial de inventario
 
@@ -102,7 +106,7 @@ La vista **Historial de movimientos** consulta `GET /inventory/movements` y pres
 pytest
 ```
 
-La suite automatizada cubre validación y persistencia de API, pedidos, movimientos, cálculo de compra, evaluación temporal y ajuste final sobre todo el historial. Hugging Face, Ollama y Chroma/PyMuPDF se ejercitan con mocks: no se hacen llamadas a servicios reales ni se requiere token/servidor en `pytest`. Las pruebas reales se ejecutan aparte con el script anterior.
+La suite automatizada cubre validación y persistencia de API, pedidos, movimientos, cálculo de compra, evaluación temporal y ajuste final sobre todo el historial. Groq, Ollama y Chroma/PyMuPDF se ejercitan con mocks: no se hacen llamadas a servicios reales ni se requiere token/servidor en `pytest`. Las pruebas reales se ejecutan aparte con el script anterior.
 
 ## Casos de demostración
 

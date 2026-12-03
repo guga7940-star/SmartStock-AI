@@ -92,9 +92,9 @@ Ollama/Qwen se ejecuta localmente y es la alternativa sin costo por consulta. El
 python data/create_manual_pdf.py
 ```
 
-El generador conserva los caracteres españoles del Markdown con codificación Latin-1/WinAnsi y falla explícitamente si encuentra un carácter no representable. Las citas de RAG usan numeración de página desde 1; el manual actual tiene una sola página.
+El manual tiene seis páginas, una por sección, con títulos numerados en negrita. El generador conserva los caracteres españoles con Latin-1/WinAnsi y falla explícitamente ante un carácter no representable o una sección que exceda el área imprimible. Las citas usan numeración física desde 1.
 
-La fase de preparación descarga/carga el modelo local de embeddings configurado y crea la colección persistente en `RAG_CHROMA_PATH` (por defecto `data/chroma`). El sistema extrae páginas con PyMuPDF, recupera fragmentos semánticos y solicita a Ollama una respuesta ceñida al contexto. Se guarda una huella del PDF, modelo de embeddings y tamaño de fragmento; si cualquiera cambia, se reconstruye la colección. La UI muestra archivo, página, sección y fragmento. Si Ollama falla, `answer` queda nulo, `generation_error` explica el fallo y se devuelven los fragmentos recuperados; esto confirma recuperación, no generación.
+La fase de preparación carga el modelo local de embeddings configurado y crea la colección persistente en `RAG_CHROMA_PATH` (por defecto `data/chroma`). El sistema extrae páginas con PyMuPDF, asigna sección a cada fragmento usando los encabezados numerados y conserva la sección cuando continúa en otra página. La huella incluye el PDF, modelo de embeddings, tamaño/solape y `INDEX_VERSION`; si cambia, Chroma reconstruye la colección automáticamente. No borres el índice manualmente. La UI muestra archivo, página física, sección y fragmento. Si Ollama falla, `answer` queda nulo, `generation_error` explica el fallo y se devuelven los fragmentos recuperados; esto confirma recuperación, no generación.
 
 Para ejecutar verificaciones **reales** de los servicios configurados, usa `.venv/bin/python scripts/verify_services.py`. Hace una inferencia real a Groq si `GROQ_API_KEY` existe y a Ollama/Qwen; también prueba indexación, búsqueda y respuesta RAG. Estas comprobaciones pueden consumir cuota/límites del proveedor remoto. En este equipo, Ollama/Qwen y RAG pasaron la verificación real; el usuario confirmó que Groq respondió correctamente desde la aplicación.
 
@@ -113,7 +113,7 @@ La suite automatizada cubre validación y persistencia de API, pedidos, movimien
 ## Casos de demostración
 
 1. Inicia API y UI; ejecuta `python data/generate_demo.py` y `python data/load_demo.py`; abre Predicción de demanda, selecciona producto, genera forecast, inspecciona MAE vs. baseline, calcula compra, pide explicación con proveedor configurado y guarda; consulta Historial de pedidos.
-2. En Consulta documental pregunta por stock de seguridad perecedero. Genera el PDF e inicia Ollama/Qwen para obtener respuesta; inspecciona páginas y extractos. Como validaciones negativas, importa CSV vacío/columnas incorrectas, prueba ID desconocido, y solicita ajuste de inventario que deje stock negativo; la API responde con errores 422/404 legibles.
+2. En Consulta documental pregunta: “¿Cuál es el stock de seguridad de los productos perecederos?”, “¿Qué indica el manual sobre devoluciones y garantías?” y “¿Qué tiempos de entrega registra el catálogo demo?”. Genera el PDF e inicia Ollama/Qwen para obtener respuestas; para cada pregunta revisa los cuatro fragmentos recuperados y coteja página, sección y extracto con el PDF. Como validaciones negativas, importa CSV vacío/columnas incorrectas, prueba ID desconocido y solicita un ajuste que deje stock negativo; la API responde con errores 422/404 legibles.
 
 ## Estructura
 

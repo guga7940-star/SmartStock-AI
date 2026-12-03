@@ -92,6 +92,8 @@ Ollama/Qwen se ejecuta localmente y es la alternativa sin costo por consulta. El
 python data/create_manual_pdf.py
 ```
 
+El generador conserva los caracteres españoles del Markdown con codificación Latin-1/WinAnsi y falla explícitamente si encuentra un carácter no representable. Las citas de RAG usan numeración de página desde 1; el manual actual tiene una sola página.
+
 La fase de preparación descarga/carga el modelo local de embeddings configurado y crea la colección persistente en `RAG_CHROMA_PATH` (por defecto `data/chroma`). El sistema extrae páginas con PyMuPDF, recupera fragmentos semánticos y solicita a Ollama una respuesta ceñida al contexto. Se guarda una huella del PDF, modelo de embeddings y tamaño de fragmento; si cualquiera cambia, se reconstruye la colección. La UI muestra archivo, página, sección y fragmento. Si Ollama falla, `answer` queda nulo, `generation_error` explica el fallo y se devuelven los fragmentos recuperados; esto confirma recuperación, no generación.
 
 Para ejecutar verificaciones **reales** de los servicios configurados, usa `.venv/bin/python scripts/verify_services.py`. Hace una inferencia real a Groq si `GROQ_API_KEY` existe y a Ollama/Qwen; también prueba indexación, búsqueda y respuesta RAG. Estas comprobaciones pueden consumir cuota/límites del proveedor remoto. En este equipo, Ollama/Qwen y RAG pasaron la verificación real; el usuario confirmó que Groq respondió correctamente desde la aplicación.

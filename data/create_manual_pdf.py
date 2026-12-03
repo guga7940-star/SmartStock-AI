@@ -7,16 +7,16 @@ for paragraph in source.splitlines():
     lines.extend(textwrap.wrap(paragraph, 88) or [""])
 pages=[lines[i:i+48] for i in range(0,len(lines),48)]
 objects=[b"<< /Type /Catalog /Pages 2 0 R >>", None,
-         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]
 page_ids=[]
 for page_lines in pages:
     page_id=len(objects)+1; content_id=page_id+1; page_ids.append(page_id)
     stream="BT /F1 10 Tf 50 790 Td 14 TL\n"
     for line in page_lines:
-        clean=line.encode("ascii","ignore").decode().replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
+        clean=line.replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
         stream+=f"({clean}) Tj T*\n"
     stream+="ET"
-    payload=stream.encode("ascii")
+    payload=stream.encode("latin-1",errors="strict")
     objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>".encode())
     objects.append(b"<< /Length "+str(len(payload)).encode()+b" >>\nstream\n"+payload+b"\nendstream")
 objects[1]=(f"<< /Type /Pages /Kids [{' '.join(f'{i} 0 R' for i in page_ids)}] /Count {len(page_ids)} >>").encode()

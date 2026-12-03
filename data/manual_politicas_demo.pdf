@@ -7,36 +7,36 @@ endobj
 << /Type /Pages /Kids [4 0 R] /Count 1 >>
 endobj
 3 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 4 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
 endobj
 5 0 obj
-<< /Length 2107 >>
+<< /Length 2137 >>
 stream
 BT /F1 10 Tf 50 790 Td 14 TL
-(# Manual acadmico de demostracin: polticas ilustrativas de inventario) Tj T*
+(# Manual académico de demostración: políticas ilustrativas de inventario) Tj T*
 () Tj T*
-(Este documento es un ejemplo acadmico sinttico. No representa una norma legal ni una) Tj T*
-(poltica de un proveedor.) Tj T*
+(Este documento es un ejemplo académico sintético. No representa una norma legal ni una) Tj T*
+(política de un proveedor.) Tj T*
 () Tj T*
 (## Stock de seguridad) Tj T*
-(Para artculos estables, revisar semanalmente el consumo durante el tiempo de entrega y) Tj T*
-(mantener como referencia inicial entre 3 y 7 das de demanda promedio. Para perecederos,) Tj T*
-(iniciar con 1 a 2 das de demanda promedio y revisar caducidades antes de comprar.) Tj T*
-(Ajustar los valores con datos reales del negocio.) Tj T*
+(Para artículos estables, revisar semanalmente el consumo durante el tiempo de entrega y) Tj T*
+(mantener como referencia inicial entre 3 y 7 días de demanda promedio. Para perecederos,) Tj T*
+(es útil iniciar con 1 a 2 días de demanda promedio y revisar caducidades antes de) Tj T*
+(comprar. Ajustar los valores con datos reales del negocio.) Tj T*
 () Tj T*
 (## Tiempos de entrega y reabastecimiento) Tj T*
 (Registrar el tiempo de entrega informado por cada proveedor y verificarlo con entregas) Tj T*
-(reales. Emitir la compra cuando la posicin de inventario \(existencias ms pedidos) Tj T*
+(reales. Emitir la compra cuando la posición de inventario \(existencias más pedidos) Tj T*
 (pendientes menos demanda comprometida\) sea menor o igual a la demanda esperada durante) Tj T*
-(el plazo de entrega ms el stock de seguridad.) Tj T*
+(el plazo de entrega más el stock de seguridad.) Tj T*
 () Tj T*
 (## Manejo de perecederos) Tj T*
 (Aplicar FEFO \(primero en caducar, primero en salir\), identificar fechas de caducidad y) Tj T*
-(revisar los productos perecederos diariamente. No pedir ms unidades de las que) Tj T*
-(razonablemente puedan venderse antes de su fecha lmite. Separar productos daados o) Tj T*
+(revisar los productos perecederos diariamente. No pedir más unidades de las que) Tj T*
+(razonablemente puedan venderse antes de su fecha límite. Separar productos dañados o) Tj T*
 (vencidos.) Tj T*
 () Tj T*
 (## Mermas) Tj T*
@@ -44,14 +44,14 @@ BT /F1 10 Tf 50 790 Td 14 TL
 (las unidades recibidas y vendidas. Investigar aumentos antes de ajustar los niveles de) Tj T*
 (compra.) Tj T*
 () Tj T*
-(## Devoluciones y garantas) Tj T*
-(Conservar comprobantes, registrar producto, cantidad, motivo y fecha de devolucin, y) Tj T*
+(## Devoluciones y garantías) Tj T*
+(Conservar comprobantes, registrar producto, cantidad, motivo y fecha de devolución, y) Tj T*
 (consultar las condiciones vigentes de cada proveedor. No reincorporar al inventario) Tj T*
-(artculos abiertos, daados o cuya inocuidad no pueda verificarse.) Tj T*
+(artículos abiertos, dañados o cuya inocuidad no pueda verificarse.) Tj T*
 () Tj T*
 (## Seguimiento) Tj T*
-(Las cantidades anteriores son pautas ilustrativas. Revisar semanalmente niveles mnimos,) Tj T*
-(ventas, errores de pronstico y cambios de temporada; documentar cualquier excepcin.) Tj T*
+(Las cantidades anteriores son pautas ilustrativas. Revisar semanalmente niveles mínimos,) Tj T*
+(ventas, errores de pronóstico y cambios de temporada; documentar cualquier excepción.) Tj T*
 ET
 endstream
 endobj
@@ -61,9 +61,9 @@ xref
 0000000015 00000 n 
 0000000064 00000 n 
 0000000121 00000 n 
-0000000191 00000 n 
-0000000317 00000 n 
+0000000218 00000 n 
+0000000344 00000 n 
 trailer << /Size 6 /Root 1 0 R >>
 startxref
-2476
+2533
 %%EOF

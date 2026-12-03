@@ -3,7 +3,7 @@
 Este documento es un ejemplo académico sintético. No representa una norma legal ni una política de un proveedor.
 
 ## Stock de seguridad
-Para artículos estables, revisar semanalmente el consumo durante el tiempo de entrega y mantener como referencia inicial entre 3 y 7 días de demanda promedio. Para perecederos, iniciar con 1 a 2 días de demanda promedio y revisar caducidades antes de comprar. Ajustar los valores con datos reales del negocio.
+Para artículos estables, revisar semanalmente el consumo durante el tiempo de entrega y mantener como referencia inicial entre 3 y 7 días de demanda promedio. Para perecederos, es útil iniciar con 1 a 2 días de demanda promedio y revisar caducidades antes de comprar. Ajustar los valores con datos reales del negocio.
 
 ## Tiempos de entrega y reabastecimiento
 Registrar el tiempo de entrega informado por cada proveedor y verificarlo con entregas reales. Emitir la compra cuando la posición de inventario (existencias más pedidos pendientes menos demanda comprometida) sea menor o igual a la demanda esperada durante el plazo de entrega más el stock de seguridad.

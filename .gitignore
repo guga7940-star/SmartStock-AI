@@ -8,3 +8,4 @@ data/chroma/
 .ollama.log
 .streamlit/
 .cache/
+Context/Context_Project_Agents.md

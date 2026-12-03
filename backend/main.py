@@ -1,7 +1,10 @@
 from datetime import date, timedelta
 from io import BytesIO
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 import pandas as pd
 import numpy as np
+import logging
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from dotenv import load_dotenv
 load_dotenv()
@@ -9,12 +12,29 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from sqlalchemy.exc import SQLAlchemyError
 from database.connection import Base, engine, get_db
+from database.schema import ensure_order_explanation_columns
 from database.models import Product, Sale, InventoryMovement, Forecast, PurchaseOrder, PurchaseOrderDetail
 from backend.schemas.models import ProductIn, ProductOut, ForecastIn, RecommendationIn, AssistantIn, AskIn, OrderIn
 from inventory.recommendation import recommend
 
 Base.metadata.create_all(bind=engine)
-app = FastAPI(title="SmartStock AI API", version="1.0.0", description="API para demanda, inventario y reabastecimiento.")
+logger=logging.getLogger(__name__)
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    added_columns=ensure_order_explanation_columns(engine)
+    if added_columns:
+        logger.info("Columnas de explicación agregadas a pedidos: %s",", ".join(added_columns))
+    else:
+        logger.info("El esquema de pedidos ya estaba actualizado; no había nada que hacer.")
+    yield
+
+app = FastAPI(
+    title="SmartStock AI API",
+    version="1.0.0",
+    description="API para demanda, inventario y reabastecimiento.",
+    lifespan=lifespan,
+)
 
 @app.get("/health")
 def health(): return {"status":"ok"}
@@ -194,13 +214,39 @@ def documents_ask(body: AskIn):
 
 @app.post("/orders",status_code=201)
 def create_order(body: OrderIn, db: Session=Depends(get_db)):
-    order=PurchaseOrder(); db.add(order); db.flush()
+    order=PurchaseOrder(
+        explanation=body.explanation,
+        explanation_provider=body.explanation_provider,
+    )
+    db.add(order); db.flush()
     for line in body.items:
         p=db.get(Product,line.product_id)
         if not p: db.rollback(); raise HTTPException(404,f"Producto no encontrado: {line.product_id}")
         db.add(PurchaseOrderDetail(order_id=order.id,product_id=p.id,quantity=line.quantity,unit_cost=p.purchase_price))
-    db.commit(); return {"id":order.id,"status":order.status,"items":[x.model_dump() for x in body.items]}
+    db.commit()
+    return {
+        "id":order.id,
+        "status":order.status,
+        "explanation":order.explanation,
+        "explanation_provider":order.explanation_provider,
+        "items":[x.model_dump() for x in body.items],
+    }
 
 @app.get("/orders/history")
 def order_history(db: Session=Depends(get_db)):
-    return [{"id":o.id,"created_at":o.created_at,"status":o.status,"items":[{"product_id":d.product_id,"product_name":db.get(Product,d.product_id).name,"quantity":d.quantity,"unit_cost":d.unit_cost} for d in o.details]} for o in db.query(PurchaseOrder).order_by(PurchaseOrder.created_at.desc()).all()]
+    return [{
+        "id":o.id,
+        "created_at":o.created_at,
+        "status":o.status,
+        "explanation":o.explanation,
+        "explanation_provider":o.explanation_provider,
+        "items":[
+            {
+                "product_id":d.product_id,
+                "product_name":db.get(Product,d.product_id).name,
+                "quantity":d.quantity,
+                "unit_cost":d.unit_cost,
+            }
+            for d in o.details
+        ],
+    } for o in db.query(PurchaseOrder).order_by(PurchaseOrder.created_at.desc()).all()]

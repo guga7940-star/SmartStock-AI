@@ -12,7 +12,7 @@ Pequeños comercios suelen decidir compras con registros dispersos y poca visibi
 - Importar CSV validado y consultar ventas persistidas.
 - Mostrar métricas del negocio e historial de modelos/pedidos.
 - Entrenar/evaluar modelos temporales y guardar pronóstico.
-- Calcular y persistir compras sugeridas.
+- Calcular y persistir compras sugeridas; asociarles opcionalmente una explicación informativa de Groq u Ollama.
 - Consultar Groq, Ollama y fragmentos del manual PDF con fuentes trazables.
 
 ### No funcionales
@@ -51,6 +51,24 @@ flowchart TB
 Entidades: `products` (maestro y política de stock), `sales` (fecha/producto/cantidad/precio/promoción), `inventory_movements` (ajustes), `forecasts` (modelo, horizonte y métricas), `purchase_orders` y `purchase_order_details` (cabecera/líneas). `Product` se relaciona con ventas; órdenes relacionan detalles y productos; pronósticos y movimientos refieren producto. La etiqueta de posible exceso compara unidades disponibles por encima del stock de seguridad contra ventas de los últimos 28 días; se presenta como heurística revisable, no como pronóstico.
 
 Contrato HTTP resumido: `/products` GET/POST, `/products/{id}` PUT/DELETE, `/inventory` GET y `/inventory/{id}` PUT, `/inventory/movements` GET, `/sales/upload` POST y `/sales` GET, `/forecast` POST y `/forecasts` GET, `/inventory/recommendation` POST, `/assistant/online` POST, `/assistant/local` POST, `/documents/ask` POST, `/orders` POST, `/orders/history` GET. Esquemas detallados disponibles en `/docs`.
+
+### Persistencia opcional de explicaciones en pedidos
+
+`POST /orders` recibe una o más líneas y puede incluir una explicación informativa y su proveedor:
+
+```json
+{
+  "items": [{"product_id": "P001", "quantity": 8}],
+  "explanation": "La cantidad sugerida cubre la demanda prevista y el stock de seguridad.",
+  "explanation_provider": "groq"
+}
+```
+
+`explanation` es opcional, se limita a 4.000 caracteres y, junto con `explanation_provider`, debe enviarse completo o dejarse fuera. El único conjunto permitido de proveedores es `groq` y `ollama`; espacios en blanco, proveedor desconocido, campos incompletos o texto demasiado largo responden 422. Si el producto no existe, el pedido responde 404. La respuesta de creación y cada elemento de `GET /orders/history` incluyen ambos campos; los pedidos anteriores y los nuevos sin explicación los devuelven como `null`.
+
+La UI permite solicitar una explicación a cualquiera de los dos proveedores y decide explícitamente si la adjunta al pedido. Un error del proveedor responde 503 y nunca se convierte en texto de explicación; el pedido se puede guardar sin esos campos. La cantidad de compra la calcula `inventory/recommendation.py` y no se modifica a partir del texto del LLM.
+
+Las columnas opcionales son `purchase_orders.explanation` (`TEXT NULL`) y `purchase_orders.explanation_provider` (`VARCHAR(20) NULL`). `create_all` no altera tablas existentes, por lo que la app ejecuta al arrancar una actualización aditiva e idempotente de SQLite mediante `database/schema.py`; `scripts/prepare.py` invoca el mismo helper. No se eliminan ni recrean pedidos ni bases de datos.
 
 ## Metodología ML
 

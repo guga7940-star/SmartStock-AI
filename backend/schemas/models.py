@@ -1,5 +1,6 @@
 from datetime import date
-from pydantic import BaseModel, Field, ConfigDict, field_validator
+from typing import Literal
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 
 class ProductIn(BaseModel):
     id: str = Field(min_length=1, max_length=64)
@@ -47,3 +48,21 @@ class OrderLine(BaseModel):
 
 class OrderIn(BaseModel):
     items: list[OrderLine] = Field(min_length=1)
+    explanation: str | None = Field(default=None, max_length=4000)
+    explanation_provider: Literal["groq","ollama"] | None = None
+
+    @field_validator("explanation")
+    @classmethod
+    def explanation_must_contain_text(cls, value):
+        if value is not None:
+            cleaned=value.strip()
+            if not cleaned:
+                raise ValueError("La explicación no puede estar vacía.")
+            return cleaned
+        return value
+
+    @model_validator(mode="after")
+    def explanation_requires_provider(self):
+        if (self.explanation is None) != (self.explanation_provider is None):
+            raise ValueError("La explicación y su proveedor deben enviarse juntos.")
+        return self

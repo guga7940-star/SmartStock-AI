@@ -75,6 +75,12 @@ def main() -> int:
 
     from database.connection import Base,engine
     Base.metadata.create_all(bind=engine)
+    from database.schema import ensure_order_explanation_columns
+    added_columns=ensure_order_explanation_columns(engine)
+    if added_columns:
+        print("Columnas de explicación agregadas a pedidos: "+", ".join(added_columns)+".")
+    else:
+        print("El esquema de pedidos ya estaba actualizado; no había nada que hacer.")
     from data.load_demo import load_demo
     inserted=load_demo(ROOT/"data")
     print(f"SQLite ready; six synthetic products loaded; {inserted} new synthetic sales rows.")

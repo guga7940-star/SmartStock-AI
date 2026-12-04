@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from io import BytesIO
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+import unicodedata
 import pandas as pd
 import numpy as np
 import logging
@@ -101,11 +102,49 @@ async def upload_sales(file: UploadFile = File(...), db: Session = Depends(get_d
     try:
         raw = await file.read()
         if not raw: raise ValueError("El archivo está vacío.")
-        df = pd.read_csv(BytesIO(raw))
+        suffix=(file.filename or "").lower().rsplit(".",1)[-1]
+        if suffix=="xlsx":
+            try: df=pd.read_excel(BytesIO(raw),engine="openpyxl")
+            except Exception as exc: raise ValueError("No se pudo leer el Excel. Usa una plantilla .xlsx válida con la hoja Ventas.") from exc
+        elif suffix=="csv":
+            df=pd.read_csv(BytesIO(raw))
+        else:
+            raise ValueError("Formato no admitido. Carga un archivo CSV o Excel .xlsx.")
+        df=df.dropna(how="all")
+        if df.empty:
+            raise ValueError("La plantilla no contiene ventas. En la hoja Ventas agrega al menos una fila con fecha, producto, cantidad, precio y promoción antes de importarla.")
+        def normalize_column(value):
+            value=unicodedata.normalize("NFKD",str(value)).encode("ascii","ignore").decode("ascii").lower().strip()
+            return "_".join(value.replace("("," ").replace(")"," ").replace("/"," ").split())
+        aliases={"producto":"product_name","nombre_producto":"product_name","producto_nombre":"product_name",
+                 "producto_id":"producto_id","codigo_producto":"producto_id","codigo_de_producto":"producto_id","fecha":"fecha","cantidad":"cantidad",
+                 "unidades":"cantidad","precio_unitario":"precio_unitario","precio_unitario_mxn":"precio_unitario",
+                 "promocion":"promocion","promocion_si_no":"promocion"}
+        df=df.rename(columns={column:aliases[normalize_column(column)] for column in df.columns if normalize_column(column) in aliases})
+        if "producto_id" not in df.columns:
+            if "product_name" not in df.columns: raise ValueError("Incluye la columna Producto o Código de producto.")
+            products=db.query(Product).all()
+            by_name={}
+            by_id={product.id for product in products}
+            for product in products:
+                key=normalize_column(product.name)
+                by_name.setdefault(key,[]).append(product.id)
+            resolved=[]; invalid=[]; ambiguous=[]
+            for name in df["product_name"].fillna("").astype(str):
+                candidate=name.strip()
+                displayed_id=candidate.split(" · ",1)[0].strip()
+                matches=[displayed_id] if displayed_id in by_id else by_name.get(normalize_column(candidate),[])
+                if len(matches)==1: resolved.append(matches[0])
+                else:
+                    resolved.append(None)
+                    (ambiguous if len(matches)>1 else invalid).append(name)
+            if ambiguous: raise ValueError(f"Hay nombres de producto repetidos en el catálogo; usa Código de producto para: {', '.join(sorted(set(ambiguous)))}")
+            if invalid: raise ValueError(f"Productos no encontrados en el catálogo: {', '.join(sorted(set(invalid)))}")
+            df["producto_id"]=resolved
         required={"fecha","producto_id","cantidad","precio_unitario","promocion"}
         if not required.issubset(df.columns): raise ValueError(f"Faltan columnas: {', '.join(sorted(required-set(df.columns)))}")
-        df=df[list(required)].copy()
-        if df.empty: raise ValueError("El CSV no contiene registros de ventas.")
+        df=df[["fecha","producto_id","cantidad","precio_unitario","promocion"]].copy()
+        if df.empty: raise ValueError("El archivo no contiene registros de ventas.")
         promo_values=df.promocion.astype(str).str.strip().str.lower()
         if not promo_values.isin(["true","false","1","0","si","sí","no","yes","no"]).all(): raise ValueError("La columna promocion debe contener valores booleanos.")
         df["fecha"]=pd.to_datetime(df.fecha, errors="coerce").dt.date
@@ -132,9 +171,9 @@ async def upload_sales(file: UploadFile = File(...), db: Session = Depends(get_d
 
 @app.get("/sales")
 def sales(product_id: str|None=None, db: Session=Depends(get_db)):
-    q=db.query(Sale)
+    q=db.query(Sale,Product.name).join(Product,Sale.product_id==Product.id)
     if product_id: q=q.filter(Sale.product_id==product_id)
-    return [{"date":s.date,"product_id":s.product_id,"quantity":s.quantity,"unit_price":s.unit_price,"promotion":s.promotion} for s in q.order_by(Sale.date).all()]
+    return [{"date":sale.date,"product_id":sale.product_id,"product_name":name,"quantity":sale.quantity,"unit_price":sale.unit_price,"promotion":sale.promotion} for sale,name in q.order_by(Sale.date).all()]
 
 @app.get("/dashboard")
 def dashboard(db: Session=Depends(get_db)):

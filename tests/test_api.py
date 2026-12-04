@@ -1,5 +1,6 @@
 import io
 import pytest
+from openpyxl import Workbook
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -56,6 +57,29 @@ def test_sales_upload_validates_columns_and_product_ids():
     assert empty.status_code==422
     invalid_promo=b"fecha,producto_id,cantidad,precio_unitario,promocion\n2026-01-01,x1,4,3,muchas\n"
     assert client.post("/sales/upload",files={"file":("sales.csv",invalid_promo,"text/csv")}).status_code==422
+
+def test_sales_excel_upload_resolves_product_name_and_returns_recognizable_name():
+    item=product("P006"); item["name"]="Frijol 1 kg"
+    assert client.post("/products",json=item).status_code==201
+    workbook=Workbook(); sheet=workbook.active; sheet.title="Ventas"
+    sheet.append(["Fecha","Producto","Cantidad","Precio unitario (MXN)","Promoción (Sí/No)"])
+    sheet.append(["2026-11-30","P006 · Frijol 1 kg",7,39,"No"])
+    sheet.append([None,None,None,None,None])
+    content=io.BytesIO(); workbook.save(content)
+    response=client.post("/sales/upload",files={"file":("ventas.xlsx",content.getvalue(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert response.status_code==200, response.text
+    row=client.get("/sales").json()[0]
+    assert row["product_id"]=="P006"
+    assert row["product_name"]=="Frijol 1 kg"
+    assert row["quantity"]==7
+
+def test_empty_excel_template_explains_that_a_sale_row_is_required():
+    workbook=Workbook(); sheet=workbook.active; sheet.title="Ventas"
+    sheet.append(["Fecha","Producto","Cantidad","Precio unitario (MXN)","Promoción (Sí/No)"])
+    content=io.BytesIO(); workbook.save(content)
+    response=client.post("/sales/upload",files={"file":("plantilla.xlsx",content.getvalue(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert response.status_code==422
+    assert "agrega al menos una fila" in response.json()["detail"]
 
 def test_inventory_rejects_negative_result_and_order_persists():
     client.post("/products",json=product())

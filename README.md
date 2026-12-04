@@ -48,7 +48,7 @@ python data/generate_demo.py
 python data/load_demo.py
 ```
 
-El CSV `data/sales_demo.csv` puede importarse también desde Ventas para demostrar `/sales/upload`. El script de carga directo sirve solamente para inicializar la base de demostración.
+En **Ventas** puedes importar CSV o Excel. El archivo `plantillas/plantilla_ventas.xlsx` incluye las 1,092 ventas de demostración del proyecto, una lista desplegable con el catálogo y una hoja de instrucciones; puedes cargarlo directamente para ver el flujo. Si esas ventas ya están registradas, la API las detecta y no las duplica. En la tabla, los productos se muestran por nombre. El CSV `data/sales_demo.csv` contiene los mismos registros y los productos deben existir previamente en el catálogo.
 
 ## Iniciar la aplicación manualmente
 

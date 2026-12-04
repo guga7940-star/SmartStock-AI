@@ -14,6 +14,9 @@ def show(mode="forecast"):
         result=call("POST","/forecast",json={"product_id":p["id"]})
         if result:
             st.session_state.last_forecast=result
+            st.session_state.pop("recommendation",None)
+            st.session_state.pop("order_explanation",None)
+            st.session_state.pop("save_order_explanation",None)
             st.success(f"Demanda estimada para {result['target_week']}: {result['demand']} unidades ({result['model']}).")
     result=st.session_state.get("last_forecast")
     if result and result["product_id"]==p["id"] and mode=="forecast":
@@ -38,9 +41,25 @@ def show(mode="forecast"):
         st.caption("Escribe las unidades que ya pediste y aún no llegan; por ejemplo, 5 si hay cinco en camino. Pon 0 si no tienes pedidos pendientes. No incluyas las existencias actuales.")
         if st.button("Calcular recomendación"):
             recommendation=call("POST","/inventory/recommendation",json={"product_id":p["id"],"forecast_units":result["demand"],"coverage_days":coverage,"pending_units":pending})
-            if recommendation: st.session_state.recommendation=recommendation
+            if recommendation:
+                st.session_state.recommendation=recommendation
+                st.session_state.pop("order_explanation",None)
+                st.session_state.pop("save_order_explanation",None)
         rec=st.session_state.get("recommendation")
-        if rec and rec["product_id"]==p["id"]:
+        if (
+            rec
+            and rec["product_id"]==p["id"]
+            and rec["coverage_days"]==coverage
+            and rec["pending_units"]==pending
+        ):
+            recommendation_key=(
+                p["id"],
+                result["target_week"],
+                result["demand"],
+                rec["suggested_quantity"],
+                rec["coverage_days"],
+                rec["pending_units"],
+            )
             left,right=st.columns(2)
             left.metric("Cantidad sugerida",f"{rec['suggested_quantity']} unidades")
             right.metric("Demanda durante cobertura",f"{rec['demand_during_coverage']:.2f} unidades",help=f"Cobertura aplicada: {rec['coverage_days']} días; toma el mayor entre cobertura y tiempo de entrega.")
@@ -52,6 +71,65 @@ def show(mode="forecast"):
                 {"Componente":"Pedidos pendientes","Unidades":-rec["pending_units"]},
             ]),hide_index=True,use_container_width=True)
             st.info(rec["justification"])
+            scenario={
+                "product_id":p["id"],
+                "product_name":p["name"],
+                "forecast_units":result["demand"],
+                "target_week":str(result["target_week"]),
+                "coverage_days":rec["coverage_days"],
+                "demand_during_coverage":rec["demand_during_coverage"],
+                "safety_stock":rec["safety_stock"],
+                "available_stock":rec["available_stock"],
+                "pending_units":rec["pending_units"],
+                "suggested_quantity":rec["suggested_quantity"],
+                "calculation_justification":rec["justification"],
+            }
+            groq_col,ollama_col=st.columns(2)
+            if groq_col.button("Consultar Groq",key=f"order_groq_{p['id']}"):
+                st.session_state.pop("order_explanation",None)
+                explanation_response=call("POST","/assistant/online",json={"scenario":scenario})
+                if explanation_response is not None:
+                    text=explanation_response.get("answer") if isinstance(explanation_response,dict) else None
+                    if isinstance(text,str) and text.strip():
+                        st.session_state.order_explanation={
+                            "text":text.strip(),
+                            "provider":"groq",
+                            "recommendation_key":recommendation_key,
+                        }
+                        st.session_state.save_order_explanation=True
+                    else:
+                        st.error("El proveedor no devolvió una explicación válida; el pedido puede guardarse sin ella.")
+            if ollama_col.button("Consultar Ollama",key=f"order_ollama_{p['id']}"):
+                st.session_state.pop("order_explanation",None)
+                explanation_response=call("POST","/assistant/local",json={"scenario":scenario})
+                if explanation_response is not None:
+                    text=explanation_response.get("answer") if isinstance(explanation_response,dict) else None
+                    if isinstance(text,str) and text.strip():
+                        st.session_state.order_explanation={
+                            "text":text.strip(),
+                            "provider":"ollama",
+                            "recommendation_key":recommendation_key,
+                        }
+                        st.session_state.save_order_explanation=True
+                    else:
+                        st.error("El proveedor no devolvió una explicación válida; el pedido puede guardarse sin ella.")
+            explanation=st.session_state.get("order_explanation")
+            save_explanation=False
+            if explanation and explanation["recommendation_key"]==recommendation_key:
+                provider_label="Groq en línea" if explanation["provider"]=="groq" else "Ollama local"
+                st.markdown(f"#### Explicación del pedido · {provider_label}")
+                st.text(explanation["text"])
+                save_explanation=st.checkbox(
+                    "Guardar esta explicación junto al pedido",
+                    value=True,
+                    key="save_order_explanation",
+                )
             if st.button("Guardar pedido sugerido") and rec["suggested_quantity"]>0:
-                if call("POST","/orders",json={"items":[{"product_id":p["id"],"quantity":rec["suggested_quantity"]}]}):
+                order_payload={"items":[{"product_id":p["id"],"quantity":rec["suggested_quantity"]}]}
+                if save_explanation and explanation:
+                    order_payload["explanation"]=explanation["text"]
+                    order_payload["explanation_provider"]=explanation["provider"]
+                if call("POST","/orders",json=order_payload):
                     st.success(f"Pedido guardado: {rec['suggested_quantity']} unidades de {p['name']} ({p['id']}).")
+        elif rec and rec["product_id"]==p["id"]:
+            st.info("Cambió la cobertura o los pedidos pendientes. Calcula de nuevo para actualizar la recomendación.")

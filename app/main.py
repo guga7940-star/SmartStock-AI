@@ -71,6 +71,14 @@ elif page=="Historial de movimientos":
 elif page=="Historial de pedidos":
     st.title("Historial de pedidos"); history=call("GET","/orders/history")
     if history:
+        provider_labels={"groq":"Groq en línea","ollama":"Ollama local"}
+        for order in history:
+            explanation=order.get("explanation")
+            provider=order.get("explanation_provider")
+            if explanation and provider:
+                st.markdown(f"#### Explicación del pedido #{order['id']}")
+                st.caption(provider_labels.get(provider,"Proveedor desconocido"))
+                st.text(explanation)
         labels={"product_id":"Código","product_name":"Producto","quantity":"Cantidad","unit_cost":"Costo unitario (MXN)","id":"Pedido","created_at":"Fecha","status":"Estado"}
         columns=["id","created_at","status","product_id","product_name","quantity","unit_cost"]
         table=pd.json_normalize(history,record_path="items",meta=["id","created_at","status"])[columns].rename(columns=labels)

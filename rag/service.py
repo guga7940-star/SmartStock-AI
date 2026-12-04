@@ -1,10 +1,12 @@
 import hashlib
 import os
+import re
 from pathlib import Path
 
 COLLECTION_NAME = "smartstock_manual"
 CHUNK_SIZE = 700
 CHUNK_OVERLAP = 100
+INDEX_VERSION = "2"
 _runtime_index = None
 
 def fingerprint(pdf_bytes: bytes, embedding_model: str) -> str:
@@ -12,6 +14,7 @@ def fingerprint(pdf_bytes: bytes, embedding_model: str) -> str:
     digest.update(pdf_bytes)
     digest.update(embedding_model.encode("utf-8"))
     digest.update(f"{CHUNK_SIZE}:{CHUNK_OVERLAP}".encode("ascii"))
+    digest.update(INDEX_VERSION.encode("ascii"))
     return digest.hexdigest()
 
 def index_metadata(collection):
@@ -29,6 +32,25 @@ def _dependencies():
     except ImportError as exc:
         raise RuntimeError("Instala las dependencias RAG declaradas en requirements.txt.") from exc
     return fitz, RecursiveCharacterTextSplitter, chromadb, SentenceTransformerEmbeddingFunction
+
+def _sections_in_text(text: str, current_section: str):
+    sections=[]
+    section=current_section
+    lines=[]
+    for line in text.splitlines():
+        stripped=line.strip()
+        numbered_heading=re.match(r"^\d+\.\s+(.+)$",stripped)
+        if stripped.startswith("## ") or numbered_heading:
+            if lines:
+                sections.append((section,"\n".join(lines)))
+            section=(stripped[3:].strip() if stripped.startswith("## ")
+                     else numbered_heading.group(1).strip())
+            lines=[line]
+        else:
+            lines.append(line)
+    if lines:
+        sections.append((section,"\n".join(lines)))
+    return sections,section
 
 def _open_index():
     global _runtime_index
@@ -52,13 +74,16 @@ def _open_index():
     chunks=[]
     section="Introducción"
     for page in pages:
-        page_section=section
-        for line in page["text"].splitlines():
-            if line.strip().startswith("## "):
-                section=line.strip()[3:]
-                page_section=section
-        for number,chunk in enumerate(splitter.split_text(page["text"])):
-            chunks.append((f"p{page['page']}-c{number}",chunk,{"page":page["page"],"section":page_section}))
+        page_chunk_number=0
+        page_sections,section=_sections_in_text(page["text"],section)
+        for page_section,section_text in page_sections:
+            for chunk in splitter.split_text(section_text):
+                chunks.append((
+                    f"p{page['page']}-c{page_chunk_number}",
+                    chunk,
+                    {"page":page["page"],"section":page_section},
+                ))
+                page_chunk_number+=1
     if not chunks:
         raise RuntimeError("El PDF no contiene texto extraíble para indexar.")
 

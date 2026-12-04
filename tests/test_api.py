@@ -69,10 +69,78 @@ def test_order_history_keeps_selected_product_id_and_name():
     assert client.post("/products",json=item).status_code==201
     created=client.post("/orders",json={"items":[{"product_id":"P006","quantity":3}]})
     assert created.status_code==201
+    assert created.json()["explanation"] is None
+    assert created.json()["explanation_provider"] is None
     saved=client.get("/orders/history").json()[0]["items"][0]
     assert saved["product_id"]=="P006"
     assert saved["product_name"]=="Frijol 1 kg"
     assert saved["quantity"]==3
+    saved_order=client.get("/orders/history").json()[0]
+    assert saved_order["explanation"] is None
+    assert saved_order["explanation_provider"] is None
+
+@pytest.mark.parametrize(
+    ("path","provider","answer"),
+    [
+        ("/assistant/online","groq","Explicación generada por Groq."),
+        ("/assistant/local","ollama","Explicación generada por Ollama."),
+    ],
+)
+def test_order_saves_and_returns_provider_explanation(monkeypatch,path,provider,answer):
+    from ai import groq_service, ollama_service
+    monkeypatch.setattr(groq_service,"explain",lambda scenario:"Explicación generada por Groq.")
+    monkeypatch.setattr(ollama_service,"explain",lambda scenario:"Explicación generada por Ollama.")
+    assert client.post("/products",json=product()).status_code==201
+    explanation_response=client.post(path,json={"scenario":{"suggested_quantity":5}})
+    assert explanation_response.status_code==200
+    assert explanation_response.json()["answer"]==answer
+    created=client.post(
+        "/orders",
+        json={
+            "items":[{"product_id":"x1","quantity":5}],
+            "explanation":explanation_response.json()["answer"],
+            "explanation_provider":provider,
+        },
+    )
+    assert created.status_code==201
+    assert created.json()["explanation"]==answer
+    assert created.json()["explanation_provider"]==provider
+    saved=client.get("/orders/history").json()[0]
+    assert saved["explanation"]==answer
+    assert saved["explanation_provider"]==provider
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"explanation":"Falta proveedor."},
+        {"explanation_provider":"groq"},
+        {"explanation":"Texto","explanation_provider":"desconocido"},
+        {"explanation":"x"*4001,"explanation_provider":"groq"},
+        {"explanation":"   ","explanation_provider":"groq"},
+    ],
+)
+def test_order_rejects_invalid_explanation_fields(fields):
+    response=client.post(
+        "/orders",
+        json={"items":[{"product_id":"x1","quantity":1}],**fields},
+    )
+    assert response.status_code==422
+
+def test_provider_error_is_not_saved_as_order_explanation(monkeypatch):
+    from ai import groq_service
+
+    def fail(scenario):
+        raise RuntimeError("Proveedor no disponible.")
+
+    monkeypatch.setattr(groq_service,"explain",fail)
+    failed=client.post("/assistant/online",json={"scenario":{"suggested_quantity":5}})
+    assert failed.status_code==503
+    assert client.post("/products",json=product()).status_code==201
+    created=client.post("/orders",json={"items":[{"product_id":"x1","quantity":5}]})
+    assert created.status_code==201
+    saved=client.get("/orders/history").json()[0]
+    assert saved["explanation"] is None
+    assert saved["explanation_provider"] is None
 
 def test_inventory_movements_include_date_reason_and_resulting_stock():
     client.post("/products",json=product())

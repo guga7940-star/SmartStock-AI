@@ -12,7 +12,7 @@ Pequeños comercios suelen decidir compras con registros dispersos y poca visibi
 - Importar CSV validado y consultar ventas persistidas.
 - Mostrar métricas del negocio e historial de modelos/pedidos.
 - Entrenar/evaluar modelos temporales y guardar pronóstico.
-- Calcular y persistir compras sugeridas.
+- Calcular y persistir compras sugeridas; asociarles opcionalmente una explicación informativa de Groq u Ollama.
 - Consultar Groq, Ollama y fragmentos del manual PDF con fuentes trazables.
 
 ### No funcionales
@@ -52,6 +52,24 @@ Entidades: `products` (maestro y política de stock), `sales` (fecha/producto/ca
 
 Contrato HTTP resumido: `/products` GET/POST, `/products/{id}` PUT/DELETE, `/inventory` GET y `/inventory/{id}` PUT, `/inventory/movements` GET, `/sales/upload` POST y `/sales` GET, `/forecast` POST y `/forecasts` GET, `/inventory/recommendation` POST, `/assistant/online` POST, `/assistant/local` POST, `/documents/ask` POST, `/orders` POST, `/orders/history` GET. Esquemas detallados disponibles en `/docs`.
 
+### Persistencia opcional de explicaciones en pedidos
+
+`POST /orders` recibe una o más líneas y puede incluir una explicación informativa y su proveedor:
+
+```json
+{
+  "items": [{"product_id": "P001", "quantity": 8}],
+  "explanation": "La cantidad sugerida cubre la demanda prevista y el stock de seguridad.",
+  "explanation_provider": "groq"
+}
+```
+
+`explanation` es opcional, se limita a 4.000 caracteres y, junto con `explanation_provider`, debe enviarse completo o dejarse fuera. El único conjunto permitido de proveedores es `groq` y `ollama`; espacios en blanco, proveedor desconocido, campos incompletos o texto demasiado largo responden 422. Si el producto no existe, el pedido responde 404. La respuesta de creación y cada elemento de `GET /orders/history` incluyen ambos campos; los pedidos anteriores y los nuevos sin explicación los devuelven como `null`.
+
+La UI permite solicitar una explicación a cualquiera de los dos proveedores y decide explícitamente si la adjunta al pedido. Un error del proveedor responde 503 y nunca se convierte en texto de explicación; el pedido se puede guardar sin esos campos. La cantidad de compra la calcula `inventory/recommendation.py` y no se modifica a partir del texto del LLM.
+
+Las columnas opcionales son `purchase_orders.explanation` (`TEXT NULL`) y `purchase_orders.explanation_provider` (`VARCHAR(20) NULL`). `create_all` no altera tablas existentes, por lo que la app ejecuta al arrancar una actualización aditiva e idempotente de SQLite mediante `database/schema.py`; `scripts/prepare.py` invoca el mismo helper. No se eliminan ni recrean pedidos ni bases de datos.
+
 ## Metodología ML
 
 Ventas diarias se agregan por semana. Variables: venta de semana previa, medias móviles de 4/8 semanas desplazadas una semana, mes, semana ISO, proporción de promociones de la semana anterior y tendencia temporal. Para evitar fuga, las filas iniciales sin lags se descartan y la división es cronológica (primer 80 % entrenamiento, tramo final prueba); no se barajan filas. RF y Gradient Boosting se comparan con lag de una semana. Tras comparar las métricas de prueba, el estimador ganador se vuelve a entrenar con todas las semanas y ese ajuste final genera la predicción futura. Se reportan MAE/RMSE en unidades y error porcentual absoluto medio sólo sobre semanas con demanda positiva; semanas de demanda cero se excluyen del denominador y se cuentan por separado. Se exigen al menos 12 semanas con features completas. La estimación elegida se guarda en SQLite y los estimadores no baseline se guardan con Joblib; si gana la baseline, se elimina cualquier artefacto anterior.
@@ -64,7 +82,7 @@ La demanda semanal se extiende proporcionalmente a `max(cobertura, lead time)` d
 
 Groq usa su API de chat compatible con OpenAI y las variables `GROQ_API_KEY`/`GROQ_MODEL`; Ollama usa API HTTP `/api/chat` con Qwen configurable. Timeout y errores, incluidos los límites del nivel gratuito, se devuelven al usuario. Ambos explican escenarios estructurados sin cambiar el cálculo.
 
-RAG extrae páginas PDF con PyMuPDF, fragmenta con solapamiento, añade metadatos de página y sección, genera embeddings locales Sentence Transformers y almacena en colección persistente Chroma. Una huella SHA-256 del PDF, modelo de embeddings y configuración de fragmentos reconstruye el índice cuando cambia cualquiera. Recupera cuatro fragmentos como máximo y manda pregunta/contexto a Qwen con instrucción de contestar sólo con las fuentes. Si Ollama no está, `answer` es nulo, `generation_error` explica el fallo y se conservan las fuentes, sin texto simulado. Manual académico ilustrativo: `data/manual_politicas_demo.md`.
+RAG extrae páginas PDF con PyMuPDF y segmenta el texto por encabezados numerados antes de aplicar el splitter; cada fragmento recibe su sección y página física. Si una sección continúa al inicio de otra página, hereda la sección anterior hasta encontrar un encabezado nuevo. Sentence Transformers genera embeddings locales y Chroma conserva la colección persistente. El fingerprint SHA-256 incorpora bytes del PDF, modelo de embeddings, tamaño y solape de fragmentos, e `INDEX_VERSION`; cualquier cambio hace que el índice se reconstruya automáticamente, sin borrar `data/chroma` a mano. Se recuperan hasta cuatro fragmentos y se manda pregunta/contexto a Qwen con instrucción de contestar sólo con las fuentes. El manual ilustrativo tiene seis páginas, una por sección, y las citas usan numeración física desde 1. El generador conserva los caracteres españoles con Latin-1/WinAnsi y codificación estricta; un carácter no representable o una sección que supere el área imprimible produce un error explícito. Si Ollama no está, `answer` es nulo, `generation_error` explica el fallo y se conservan las fuentes, sin texto simulado. Manual académico: `data/manual_politicas_demo.md`.
 
 ## Pruebas y guía breve
 

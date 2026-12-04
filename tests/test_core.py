@@ -50,11 +50,16 @@ def test_baseline_selection_removes_stale_estimator(tmp_path):
     assert result["model"]=="Baseline"
     assert not stale.exists()
 
-def test_rag_fingerprint_changes_when_pdf_or_model_changes():
-    from rag.service import fingerprint, collection_needs_rebuild
+def test_rag_fingerprint_changes_when_pdf_model_or_index_version_changes(monkeypatch):
+    from rag import service
+    fingerprint=service.fingerprint
+    collection_needs_rebuild=service.collection_needs_rebuild
     original=fingerprint(b"manual version 1","embed-v1")
     assert original!=fingerprint(b"manual version 2","embed-v1")
     assert original!=fingerprint(b"manual version 1","embed-v2")
+    current_version=service.INDEX_VERSION
+    monkeypatch.setattr(service,"INDEX_VERSION",current_version+"-next")
+    assert original!=fingerprint(b"manual version 1","embed-v1")
     class Collection:
         metadata={"source_fingerprint":original}
         def count(self): return 3

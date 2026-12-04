@@ -58,6 +58,8 @@ class PurchaseOrder(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
     status: Mapped[str] = mapped_column(String(40), default="Sugerido")
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    explanation_provider: Mapped[str | None] = mapped_column(String(20), nullable=True)
     details = relationship("PurchaseOrderDetail", back_populates="order", cascade="all, delete-orphan")
 
 class PurchaseOrderDetail(Base):

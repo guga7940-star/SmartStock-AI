@@ -4,66 +4,243 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 6 >>
 endobj
 3 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 4 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 2107 >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2554 >>
 stream
-BT /F1 10 Tf 50 790 Td 14 TL
-(# Manual acadmico de demostracin: polticas ilustrativas de inventario) Tj T*
-() Tj T*
-(Este documento es un ejemplo acadmico sinttico. No representa una norma legal ni una) Tj T*
-(poltica de un proveedor.) Tj T*
-() Tj T*
-(## Stock de seguridad) Tj T*
-(Para artculos estables, revisar semanalmente el consumo durante el tiempo de entrega y) Tj T*
-(mantener como referencia inicial entre 3 y 7 das de demanda promedio. Para perecederos,) Tj T*
-(iniciar con 1 a 2 das de demanda promedio y revisar caducidades antes de comprar.) Tj T*
-(Ajustar los valores con datos reales del negocio.) Tj T*
-() Tj T*
-(## Tiempos de entrega y reabastecimiento) Tj T*
-(Registrar el tiempo de entrega informado por cada proveedor y verificarlo con entregas) Tj T*
-(reales. Emitir la compra cuando la posicin de inventario \(existencias ms pedidos) Tj T*
-(pendientes menos demanda comprometida\) sea menor o igual a la demanda esperada durante) Tj T*
-(el plazo de entrega ms el stock de seguridad.) Tj T*
-() Tj T*
-(## Manejo de perecederos) Tj T*
-(Aplicar FEFO \(primero en caducar, primero en salir\), identificar fechas de caducidad y) Tj T*
-(revisar los productos perecederos diariamente. No pedir ms unidades de las que) Tj T*
-(razonablemente puedan venderse antes de su fecha lmite. Separar productos daados o) Tj T*
-(vencidos.) Tj T*
-() Tj T*
-(## Mermas) Tj T*
-(Registrar fecha, producto, cantidad y causa de cada merma. Comparar la merma semanal con) Tj T*
-(las unidades recibidas y vendidas. Investigar aumentos antes de ajustar los niveles de) Tj T*
-(compra.) Tj T*
-() Tj T*
-(## Devoluciones y garantas) Tj T*
-(Conservar comprobantes, registrar producto, cantidad, motivo y fecha de devolucin, y) Tj T*
-(consultar las condiciones vigentes de cada proveedor. No reincorporar al inventario) Tj T*
-(artculos abiertos, daados o cuya inocuidad no pueda verificarse.) Tj T*
-() Tj T*
-(## Seguimiento) Tj T*
-(Las cantidades anteriores son pautas ilustrativas. Revisar semanalmente niveles mnimos,) Tj T*
-(ventas, errores de pronstico y cambios de temporada; documentar cualquier excepcin.) Tj T*
-ET
+BT /F2 18 Tf 50 790.00 Td (Manual académico de) Tj ET
+BT /F2 18 Tf 50 768.00 Td (demostración: políticas) Tj ET
+BT /F2 18 Tf 50 746.00 Td (ilustrativas de inventario) Tj ET
+BT /F1 10 Tf 50 717.00 Td (Este documento es un ejemplo académico sintético) Tj ET
+BT /F1 10 Tf 50 704.00 Td (para demostrar cómo una aplicación puede registrar) Tj ET
+BT /F1 10 Tf 50 691.00 Td (y consultar políticas de inventario. No representa) Tj ET
+BT /F1 10 Tf 50 678.00 Td (una norma legal, una política real de proveedor ni) Tj ET
+BT /F1 10 Tf 50 665.00 Td (una recomendación comercial. Los códigos,) Tj ET
+BT /F1 10 Tf 50 652.00 Td (existencias, niveles de seguridad y plazos) Tj ET
+BT /F1 10 Tf 50 639.00 Td (mencionados como datos del catálogo son los del) Tj ET
+BT /F1 10 Tf 50 626.00 Td (CSV de demostración. Las reglas operativas son) Tj ET
+BT /F1 10 Tf 50 613.00 Td (ejemplos que cada negocio tendría que validar con) Tj ET
+BT /F1 10 Tf 50 600.00 Td (sus propios registros y proveedores.) Tj ET
+BT /F2 14 Tf 50 580.00 Td (1. Stock de seguridad) Tj ET
+BT /F1 10 Tf 50 555.00 Td (El stock de seguridad es una cantidad de unidades) Tj ET
+BT /F1 10 Tf 50 542.00 Td (que se mantiene como reserva frente a variaciones) Tj ET
+BT /F1 10 Tf 50 529.00 Td (de ventas o entregas. No es lo mismo que los días) Tj ET
+BT /F1 10 Tf 50 516.00 Td (de cobertura: los días describen un horizonte y) Tj ET
+BT /F1 10 Tf 50 503.00 Td (deben convertirse a unidades usando datos de) Tj ET
+BT /F1 10 Tf 50 490.00 Td (consumo del negocio. La aplicación suma el stock) Tj ET
+BT /F1 10 Tf 50 477.00 Td (de seguridad en unidades al cálculo de) Tj ET
+BT /F1 10 Tf 50 464.00 Td (reabastecimiento; no lo interpreta como días.) Tj ET
+BT /F1 10 Tf 50 444.00 Td (Como punto de partida ilustrativo, un artículo) Tj ET
+BT /F1 10 Tf 50 431.00 Td (estable puede revisarse con una referencia de 3 a) Tj ET
+BT /F1 10 Tf 50 418.00 Td (7 días de demanda promedio. Para artículos) Tj ET
+BT /F1 10 Tf 50 405.00 Td (perecederos conviene comenzar con un horizonte más) Tj ET
+BT /F1 10 Tf 50 392.00 Td (corto, de 1 a 2 días de demanda promedio, y) Tj ET
+BT /F1 10 Tf 50 379.00 Td (revisar además sus fechas de caducidad. Estos) Tj ET
+BT /F1 10 Tf 50 366.00 Td (intervalos son pautas para explicar el método, no) Tj ET
+BT /F1 10 Tf 50 353.00 Td (valores universales. Antes de ajustarlos, se deben) Tj ET
+BT /F1 10 Tf 50 340.00 Td (comparar con las ventas registradas, el plazo real) Tj ET
+BT /F1 10 Tf 50 327.00 Td (de entrega y la posibilidad de vender el producto) Tj ET
+BT /F1 10 Tf 50 314.00 Td (a tiempo.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2155 >>
+stream
+BT /F2 14 Tf 50 790.00 Td (2. Tiempos de entrega y reabastecimiento) Tj ET
+BT /F1 10 Tf 50 765.00 Td (El catálogo demo registra plazos de entrega en) Tj ET
+BT /F1 10 Tf 50 752.00 Td (días: P002, Leche 1 L, con Lácteos del Valle,) Tj ET
+BT /F1 10 Tf 50 739.00 Td (tiene 3 días; P005, Refresco 600 ml, con Bebidas) Tj ET
+BT /F1 10 Tf 50 726.00 Td (Rápidas, tiene 2 días; y P004, Cuaderno) Tj ET
+BT /F1 10 Tf 50 713.00 Td (profesional, con Papeles MX, tiene 10 días. Son) Tj ET
+BT /F1 10 Tf 50 700.00 Td (valores sintéticos del CSV, no compromisos ni) Tj ET
+BT /F1 10 Tf 50 687.00 Td (garantías de esos proveedores.) Tj ET
+BT /F1 10 Tf 50 667.00 Td (En una operación real se anotaría para cada compra) Tj ET
+BT /F1 10 Tf 50 654.00 Td (la fecha del pedido, el proveedor, el plazo) Tj ET
+BT /F1 10 Tf 50 641.00 Td (informado y la fecha de recepción. Después se) Tj ET
+BT /F1 10 Tf 50 628.00 Td (compararía el plazo informado con el observado y) Tj ET
+BT /F1 10 Tf 50 615.00 Td (se actualizaría la referencia cuando hubiera) Tj ET
+BT /F1 10 Tf 50 602.00 Td (evidencia suficiente. No se debe reemplazar el) Tj ET
+BT /F1 10 Tf 50 589.00 Td (dato del catálogo demo por una suposición ni) Tj ET
+BT /F1 10 Tf 50 576.00 Td (tratar el plazo de ejemplo como una fecha) Tj ET
+BT /F1 10 Tf 50 563.00 Td (prometida.) Tj ET
+BT /F1 10 Tf 50 543.00 Td (Para explicar el reabastecimiento, puede) Tj ET
+BT /F1 10 Tf 50 530.00 Td (compararse la posición de inventario - existencias) Tj ET
+BT /F1 10 Tf 50 517.00 Td (más pedidos pendientes menos demanda comprometida) Tj ET
+BT /F1 10 Tf 50 504.00 Td (- con la demanda esperada durante el plazo de) Tj ET
+BT /F1 10 Tf 50 491.00 Td (entrega más el stock de seguridad. Las unidades y) Tj ET
+BT /F1 10 Tf 50 478.00 Td (los días deben mantenerse separados durante el) Tj ET
+BT /F1 10 Tf 50 465.00 Td (cálculo. La compra sugerida de SmartStock se) Tj ET
+BT /F1 10 Tf 50 452.00 Td (obtiene con su fórmula determinista; esta) Tj ET
+BT /F1 10 Tf 50 439.00 Td (explicación no incorpora incertidumbre de entrega) Tj ET
+BT /F1 10 Tf 50 426.00 Td (ni sustituye la revisión del responsable de) Tj ET
+BT /F1 10 Tf 50 413.00 Td (compras.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2286 >>
+stream
+BT /F2 14 Tf 50 790.00 Td (3. Manejo de perecederos) Tj ET
+BT /F1 10 Tf 50 765.00 Td (Para los productos perecederos del catálogo de) Tj ET
+BT /F1 10 Tf 50 752.00 Td (demostración, el stock de seguridad registrado es) Tj ET
+BT /F1 10 Tf 50 739.00 Td (5 unidades para Leche 1 L \(P002\) y 4 unidades para) Tj ET
+BT /F1 10 Tf 50 726.00 Td (Refresco 600 ml \(P005\). Ambos valores únicamente) Tj ET
+BT /F1 10 Tf 50 713.00 Td (describen el escenario demo, están expresados en) Tj ET
+BT /F1 10 Tf 50 700.00 Td (unidades y se copian del CSV; no son una regla) Tj ET
+BT /F1 10 Tf 50 687.00 Td (general ni un cálculo de demanda. Sus plazos de) Tj ET
+BT /F1 10 Tf 50 674.00 Td (entrega de catálogo son 3 y 2 días,) Tj ET
+BT /F1 10 Tf 50 661.00 Td (respectivamente. El negocio tendría que contrastar) Tj ET
+BT /F1 10 Tf 50 648.00 Td (esas referencias con ventas, caducidades y) Tj ET
+BT /F1 10 Tf 50 635.00 Td (entregas observadas antes de adoptarlas.) Tj ET
+BT /F1 10 Tf 50 615.00 Td (Aplicar FEFO \(primero en caducar, primero en) Tj ET
+BT /F1 10 Tf 50 602.00 Td (salir\): colocar delante los lotes con fecha de) Tj ET
+BT /F1 10 Tf 50 589.00 Td (caducidad más próxima, identificar cada lote al) Tj ET
+BT /F1 10 Tf 50 576.00 Td (recibirlo y revisar las fechas antes de emitir una) Tj ET
+BT /F1 10 Tf 50 563.00 Td (compra. El catálogo de demostración no contiene) Tj ET
+BT /F1 10 Tf 50 550.00 Td (fechas ni cantidades por lote, por lo que este) Tj ET
+BT /F1 10 Tf 50 537.00 Td (manual no atribuye ninguna caducidad específica a) Tj ET
+BT /F1 10 Tf 50 524.00 Td (sus productos.) Tj ET
+BT /F1 10 Tf 50 504.00 Td (Revisar diariamente el estado de los perecederos.) Tj ET
+BT /F1 10 Tf 50 491.00 Td (No pedir más unidades de las que razonablemente) Tj ET
+BT /F1 10 Tf 50 478.00 Td (puedan venderse antes de su fecha límite y separar) Tj ET
+BT /F1 10 Tf 50 465.00 Td (cualquier producto dañado o vencido. Registrar las) Tj ET
+BT /F1 10 Tf 50 452.00 Td (excepciones para que una compra sugerida no oculte) Tj ET
+BT /F1 10 Tf 50 439.00 Td (problemas de rotación o calidad. Estas) Tj ET
+BT /F1 10 Tf 50 426.00 Td (comprobaciones son una pauta ilustrativa y deben) Tj ET
+BT /F1 10 Tf 50 413.00 Td (adaptarse a los procedimientos y requisitos) Tj ET
+BT /F1 10 Tf 50 400.00 Td (aplicables al negocio.) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 1859 >>
+stream
+BT /F2 14 Tf 50 790.00 Td (4. Mermas) Tj ET
+BT /F1 10 Tf 50 765.00 Td (Registrar cada merma con fecha, código y nombre) Tj ET
+BT /F1 10 Tf 50 752.00 Td (del producto, cantidad, motivo y responsable del) Tj ET
+BT /F1 10 Tf 50 739.00 Td (registro. Motivos posibles para clasificar en una) Tj ET
+BT /F1 10 Tf 50 726.00 Td (demostración son daño, vencimiento o diferencia) Tj ET
+BT /F1 10 Tf 50 713.00 Td (detectada durante un conteo; elegir un motivo no) Tj ET
+BT /F1 10 Tf 50 700.00 Td (prueba que ese evento haya ocurrido en los datos) Tj ET
+BT /F1 10 Tf 50 687.00 Td (demo. No se deben inventar mermas para completar) Tj ET
+BT /F1 10 Tf 50 674.00 Td (el ejemplo.) Tj ET
+BT /F1 10 Tf 50 654.00 Td (Al cierre de cada semana, comparar las unidades) Tj ET
+BT /F1 10 Tf 50 641.00 Td (registradas como merma con las unidades recibidas) Tj ET
+BT /F1 10 Tf 50 628.00 Td (y vendidas en el mismo periodo. Revisar primero) Tj ET
+BT /F1 10 Tf 50 615.00 Td (que las fechas y cantidades correspondan, y) Tj ET
+BT /F1 10 Tf 50 602.00 Td (separar diferencias de inventario de pérdidas) Tj ET
+BT /F1 10 Tf 50 589.00 Td (confirmadas. Si una causa se repite, documentar la) Tj ET
+BT /F1 10 Tf 50 576.00 Td (revisión de almacenamiento, recepción o rotación) Tj ET
+BT /F1 10 Tf 50 563.00 Td (antes de modificar el stock de seguridad.) Tj ET
+BT /F1 10 Tf 50 543.00 Td (El historial debe conservar el dato original y el) Tj ET
+BT /F1 10 Tf 50 530.00 Td (motivo de cualquier corrección. La comparación es) Tj ET
+BT /F1 10 Tf 50 517.00 Td (una señal para investigar, no una medida) Tj ET
+BT /F1 10 Tf 50 504.00 Td (automática de demanda ni una autorización para) Tj ET
+BT /F1 10 Tf 50 491.00 Td (cambiar una compra. En la aplicación, los datos) Tj ET
+BT /F1 10 Tf 50 478.00 Td (reales del negocio reemplazarían este) Tj ET
+BT /F1 10 Tf 50 465.00 Td (procedimiento ilustrativo.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 1751 >>
+stream
+BT /F2 14 Tf 50 790.00 Td (5. Devoluciones y garantías) Tj ET
+BT /F1 10 Tf 50 765.00 Td (Para una devolución, registrar fecha, producto,) Tj ET
+BT /F1 10 Tf 50 752.00 Td (cantidad, motivo y comprobante disponible.) Tj ET
+BT /F1 10 Tf 50 739.00 Td (Conservar también la comunicación con el proveedor) Tj ET
+BT /F1 10 Tf 50 726.00 Td (y el resultado de la revisión. Antes de aceptar o) Tj ET
+BT /F1 10 Tf 50 713.00 Td (enviar un artículo, consultar las condiciones) Tj ET
+BT /F1 10 Tf 50 700.00 Td (vigentes del proveedor correspondiente; este) Tj ET
+BT /F1 10 Tf 50 687.00 Td (manual no fija plazos, cobertura, reembolsos ni) Tj ET
+BT /F1 10 Tf 50 674.00 Td (derechos legales.) Tj ET
+BT /F1 10 Tf 50 654.00 Td (No reincorporar al inventario artículos abiertos,) Tj ET
+BT /F1 10 Tf 50 641.00 Td (dañados o cuya inocuidad no pueda verificarse. Si) Tj ET
+BT /F1 10 Tf 50 628.00 Td (el producto puede volver a venderse, documentar) Tj ET
+BT /F1 10 Tf 50 615.00 Td (quién lo inspeccionó y qué condición se comprobó.) Tj ET
+BT /F1 10 Tf 50 602.00 Td (Separar las unidades devueltas de las existencias) Tj ET
+BT /F1 10 Tf 50 589.00 Td (disponibles hasta completar esa revisión.) Tj ET
+BT /F1 10 Tf 50 569.00 Td (Los nombres de proveedores del catálogo demo) Tj ET
+BT /F1 10 Tf 50 556.00 Td (sirven solo para relacionar ejemplos con productos) Tj ET
+BT /F1 10 Tf 50 543.00 Td (existentes. No describen las políticas de Lácteos) Tj ET
+BT /F1 10 Tf 50 530.00 Td (del Valle, Bebidas Rápidas, Papeles MX ni de) Tj ET
+BT /F1 10 Tf 50 517.00 Td (ningún proveedor real. Una respuesta del asistente) Tj ET
+BT /F1 10 Tf 50 504.00 Td (debe citar el fragmento de este manual y no) Tj ET
+BT /F1 10 Tf 50 491.00 Td (inferir una garantía que el texto no especifique.) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 1928 >>
+stream
+BT /F2 14 Tf 50 790.00 Td (6. Seguimiento) Tj ET
+BT /F1 10 Tf 50 765.00 Td (Revisar semanalmente existencias, ventas, pedidos) Tj ET
+BT /F1 10 Tf 50 752.00 Td (pendientes, plazos de entrega observados, mermas y) Tj ET
+BT /F1 10 Tf 50 739.00 Td (pronósticos. Comparar la demanda pronosticada con) Tj ET
+BT /F1 10 Tf 50 726.00 Td (las ventas posteriores y registrar cuándo una) Tj ET
+BT /F1 10 Tf 50 713.00 Td (recomendación se aceptó o se ajustó. Una) Tj ET
+BT /F1 10 Tf 50 700.00 Td (diferencia entre pronóstico y venta es una señal) Tj ET
+BT /F1 10 Tf 50 687.00 Td (para revisar datos y contexto, no una prueba) Tj ET
+BT /F1 10 Tf 50 674.00 Td (automática de que el modelo o el proveedor falló.) Tj ET
+BT /F1 10 Tf 50 654.00 Td (Cuando cambie un nivel mínimo o un stock de) Tj ET
+BT /F1 10 Tf 50 641.00 Td (seguridad, anotar el valor anterior, el nuevo) Tj ET
+BT /F1 10 Tf 50 628.00 Td (valor, la fecha y el motivo. Documentar) Tj ET
+BT /F1 10 Tf 50 615.00 Td (excepciones de temporada, recepción o caducidad) Tj ET
+BT /F1 10 Tf 50 602.00 Td (sin mezclarlas con los datos del CSV original.) Tj ET
+BT /F1 10 Tf 50 589.00 Td (Para el catálogo demo, las cifras citadas en las) Tj ET
+BT /F1 10 Tf 50 576.00 Td (secciones anteriores siguen siendo las del archivo) Tj ET
+BT /F1 10 Tf 50 563.00 Td (de productos mientras no se modifique ese) Tj ET
+BT /F1 10 Tf 50 550.00 Td (escenario.) Tj ET
+BT /F1 10 Tf 50 530.00 Td (Este manual es deliberadamente ilustrativo. Antes) Tj ET
+BT /F1 10 Tf 50 517.00 Td (de usar cualquier pauta en un comercio, validar) Tj ET
+BT /F1 10 Tf 50 504.00 Td (los datos, las condiciones del proveedor y los) Tj ET
+BT /F1 10 Tf 50 491.00 Td (requisitos aplicables. Si el documento no contiene) Tj ET
+BT /F1 10 Tf 50 478.00 Td (la respuesta a una pregunta, la consulta RAG debe) Tj ET
+BT /F1 10 Tf 50 465.00 Td (indicarlo y no completar la política con una) Tj ET
+BT /F1 10 Tf 50 452.00 Td (suposición.) Tj ET
 endstream
 endobj
 xref
-0 6
+0 17
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000121 00000 n 
-0000000191 00000 n 
-0000000317 00000 n 
-trailer << /Size 6 /Root 1 0 R >>
+0000000154 00000 n 
+0000000251 00000 n 
+0000000353 00000 n 
+0000000489 00000 n 
+0000003094 00000 n 
+0000003230 00000 n 
+0000005436 00000 n 
+0000005573 00000 n 
+0000007911 00000 n 
+0000008049 00000 n 
+0000009960 00000 n 
+0000010098 00000 n 
+0000011901 00000 n 
+0000012039 00000 n 
+trailer << /Size 17 /Root 1 0 R >>
 startxref
-2476
+14019
 %%EOF

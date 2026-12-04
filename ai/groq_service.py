@@ -7,7 +7,7 @@ import requests
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-def explain(scenario: dict) -> str:
+def explain(scenario: dict | str) -> str:
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError(
@@ -23,7 +23,7 @@ def explain(scenario: dict) -> str:
                 "model": model,
                 "messages": [
                     {"role": "system", "content": "Explica inventario de forma breve y clara. No alteres cálculos."},
-                    {"role": "user", "content": json.dumps(scenario, ensure_ascii=False)},
+                    {"role": "user", "content": scenario if isinstance(scenario, str) else json.dumps(scenario, ensure_ascii=False)},
                 ],
                 "max_tokens": 350,
             },

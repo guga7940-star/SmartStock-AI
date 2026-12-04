@@ -29,7 +29,7 @@ class RecommendationIn(BaseModel):
     pending_units: int = Field(default=0, ge=0)
 
 class AssistantIn(BaseModel):
-    scenario: dict
+    scenario: dict | str
 
 class AskIn(BaseModel):
     question: str = Field(min_length=3)

@@ -4,21 +4,29 @@ from app.services.api import call
 def show():
     st.header("Asistentes IA")
     st.caption("Groq ofrece consultas en línea con límites del nivel gratuito; Ollama / Qwen se ejecuta localmente. Las respuestas explican datos ya calculados y no determinan cantidades de compra.")
-    scenario=st.text_area("Escenario a explicar (JSON)",value='{"producto":"Producto demo","demanda_pronosticada":52,"existencias":12,"stock_seguridad":10,"pedido_sugerido":50,"riesgo":"alto"}',height=140,help="Pega un objeto JSON con el pronóstico, existencias y pedido sugerido. El modelo explica estos datos; no calcula ni modifica la cantidad.")
-    import json
-    try: data=json.loads(scenario)
-    except json.JSONDecodeError: st.error("El escenario debe ser JSON válido."); return
+    scenario=st.text_area(
+        "Situación a explicar",
+        value="Arroz 1 kg: demanda prevista de 52 unidades, existencias de 12, stock de seguridad de 10 y pedido sugerido de 50. El riesgo de desabasto es alto.",
+        height=140,
+        help="Escribe en texto los datos que quieres que explique el modelo. El modelo no calcula ni modifica la cantidad sugerida.",
+    ).strip()
     cloud,local=st.columns(2)
     with cloud:
         st.markdown("**Groq · servicio en línea**")
         if st.button("Consultar Groq"):
-            answer=call("POST","/assistant/online",json={"scenario":data})
-            if answer: st.write(answer["answer"])
+            if not scenario:
+                st.error("Escribe la situación que quieres explicar.")
+            else:
+                answer=call("POST","/assistant/online",json={"scenario":scenario})
+                if answer: st.write(answer["answer"])
     with local:
         st.markdown("**Local · sin costo por consulta**")
         if st.button("Consultar Ollama / Qwen", type="primary"):
-            answer=call("POST","/assistant/local",json={"scenario":data})
-            if answer: st.write(answer["answer"])
+            if not scenario:
+                st.error("Escribe la situación que quieres explicar.")
+            else:
+                answer=call("POST","/assistant/local",json={"scenario":scenario})
+                if answer: st.write(answer["answer"])
 def show_documents():
     st.header("Consulta documental")
     st.caption("La respuesta se genera con Qwen usando fragmentos recuperados del PDF. Las fuentes se muestran para verificación directa.")
